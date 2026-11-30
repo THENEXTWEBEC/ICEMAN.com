@@ -1,0 +1,67 @@
+/* Stockists: a compact supermarket freezer scene built around the original packs. */
+.stockists-page .stockists-freezer-hero{height:calc(100svh - var(--header-height,76px) - var(--safe-top,0px));min-height:0;padding:18px 0 22px;background:radial-gradient(ellipse at 80% 50%,#384c83 0,transparent 52%),#202958}
+.stockists-freezer-hero:before,.stockists-freezer-hero:after{display:none}
+.stockists-freezer-hero .stockists-hero-inner{height:100%;min-height:0;display:flex;flex-direction:column}
+.stockists-freezer-hero .breadcrumbs{flex:none}
+.stockists-freezer-layout{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(28px,4vw,70px);align-items:center;flex:1;min-height:0;padding:12px 0 32px}
+.stockists-freezer-hero .stockists-hero-copy{width:100%;margin:0;padding:0;min-width:0}
+.stockists-freezer-hero .story-kicker{font-size:12px;letter-spacing:.12em;line-height:1.5}
+.stockists-page .stockists-freezer-hero h1{font-size:clamp(38px,min(4.6vw,7.6svh),76px);line-height:1.02;letter-spacing:-.06em;margin:23px 0 30px;max-width:650px}
+.stockists-page .stockists-freezer-hero h1 em{margin-top:.16em;color:#9be5fa}
+.stockists-freezer-hero .stockists-scroll-link{font-size:14px;line-height:1.5;min-height:44px;border-bottom:1px solid #8ddcf54d}
+.stockists-freezer-scene{position:relative;display:flex;justify-content:center;align-items:center;height:100%;min-height:0;isolation:isolate}
+.stockists-freezer-scene:after{content:"";position:absolute;bottom:0;left:2%;right:2%;height:10%;background:radial-gradient(ellipse,#07112690,transparent 70%);z-index:-1}
+.stockists-freezer{position:relative;width:100%;height:min(100%,590px);max-height:68svh;aspect-ratio:1.13;display:flex;flex-direction:column;border:2px solid #aec3d2;border-radius:15px 15px 8px 8px;background:#b4c9d7;box-shadow:10px 15px 0 #101d3b55,0 30px 55px #080f354d;transform:perspective(1400px) rotateY(-5deg);transform-origin:center;animation:freezer-enter .8s cubic-bezier(.2,.75,.25,1) both}
+.freezer-canopy{height:15%;min-height:38px;display:flex;align-items:center;justify-content:space-between;gap:15px;padding:0 6%;border-bottom:4px solid #a9d9e9;border-radius:12px 12px 0 0;background:linear-gradient(120deg,#28376d,#172449);box-shadow:inset 0 1px #dceeff80}
+.freezer-canopy>img{width:32%;height:auto;max-height:70%;object-fit:contain}
+.freezer-canopy>span{font-size:clamp(9px,1vw,13px);font-weight:600;line-height:1.4;color:#c1edfc;text-align:right;letter-spacing:-.015em}
+.freezer-cabinet{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:9px 9px 4px;background:linear-gradient(90deg,#8a9ba9,#e3edf4 2%,#a7b7c4 99%)}
+.freezer-bay{position:relative;min-width:0;border:3px solid #4b6278;border-radius:4px;background:#e4f4f8;box-shadow:0 0 0 1px #e1edf4,inset 0 0 16px #273a50}
+.freezer-interior{position:absolute;inset:2px 5px;display:grid;grid-template-rows:repeat(3,minmax(0,1fr));background:repeating-linear-gradient(0deg,#d0e2e9 0 2px,#e6f2f6 2px 17px);box-shadow:inset 5px 0 7px #fff,inset -5px 0 7px #fff}
+.freezer-shelf{position:relative;min-height:0;display:flex;flex-direction:column;padding:7px 6px 0}
+.freezer-products{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:3px;flex:1;min-height:0;padding:0 1px 2px}
+.freezer-products img{display:block;position:relative;width:100%;height:100%;min-height:0;max-height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(2px 3px 2px #12334d40);transform:none;transition:transform .45s ease}
+.freezer-shelf-edge{height:7px;flex:none;margin-inline:-6px;border-top:2px solid #fff;background:linear-gradient(#a9c0cd,#e2eef3 48%,#829eae);box-shadow:0 4px 5px #304c6a40}
+.freezer-glass{position:absolute;inset:0;pointer-events:none;border:1px solid #effbff80;border-radius:2px;background:linear-gradient(116deg,transparent 25%,#fff2 26%,#fff1 44%,transparent 45%,transparent 75%,#d9f5ff30);box-shadow:inset 2px 0 4px #fff9,inset -2px 0 4px #fff9}
+.freezer-handle{position:absolute;right:3%;top:37%;height:27%;width:4px;border-radius:4px;background:linear-gradient(90deg,#263e54,#d8e6ee 45%,#60788c);box-shadow:2px 1px 2px #1d354b66}
+.freezer-plinth{height:9%;min-height:23px;display:flex;align-items:center;justify-content:space-between;padding:0 6%;border-top:1px solid #eff8ff;background:linear-gradient(#d0dee7,#94acbe);border-radius:0 0 6px 6px}
+.freezer-vent{display:block;width:65%;height:45%;background:repeating-linear-gradient(0deg,#415b6d 0 1px,transparent 1px 4px);opacity:.65;border-radius:2px}
+.freezer-badge img{display:block;width:20px;height:20px;object-fit:contain}
+.stockists-bottom-cue{position:absolute;bottom:0;left:0;color:#b4eaff;display:grid;place-items:center;width:38px;height:30px}
+.stockists-bottom-cue .thin-arrow{width:22px;height:22px}
+.stockists-freezer-hero .stockists-snowflake-one{top:8%;right:-3%;width:30%;opacity:.045;font-size:initial}
+.stockists-snowflake svg{display:block;width:100%;height:auto}
+.stockists-page .stockists-directory{scroll-margin-top:calc(var(--header-height,76px) + 18px)}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.stockists-freezer:hover .freezer-products img{transform:translateY(-2px)}}
+@keyframes freezer-enter{from{opacity:0;translate:0 16px}to{opacity:1;translate:0 0}}
+@media(max-width:980px) and (min-width:641px){.stockists-freezer-layout{gap:24px;grid-template-columns:1fr 1.1fr}.stockists-page .stockists-freezer-hero h1{font-size:clamp(36px,4.8vw,50px)}.freezer-cabinet{gap:4px;padding:6px}.freezer-bay{border-width:2px}.freezer-shelf{padding-inline:3px}.freezer-shelf-edge{margin-inline:-3px}}
+@media(max-width:640px){
+ .stockists-page .stockists-freezer-hero{height:calc(100svh - var(--header-height,68px) - var(--safe-top,0px));min-height:0;padding:8px 0 18px}
+ .stockists-freezer-layout{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:16px;padding:4px 0 30px}
+ .stockists-freezer-hero .stockists-hero-copy{padding:0;width:100%;margin:0}
+ .stockists-freezer-hero .story-kicker{font-size:10px;letter-spacing:.1em}
+ .stockists-page .stockists-freezer-hero h1{max-width:470px;margin:12px 0 13px;font-size:clamp(30px,min(8.4vw,5.6svh),47px);line-height:1.01;letter-spacing:-.055em}
+ .stockists-freezer-hero h1 span br{display:none}
+ .stockists-freezer-hero .stockists-scroll-link{font-size:12px;min-height:32px}
+ .stockists-freezer-scene{width:min(100%,430px);margin:auto;height:100%}
+ .stockists-freezer{width:auto;max-width:100%;height:100%;max-height:100%;aspect-ratio:1.18;border-radius:9px 9px 5px 5px;transform:perspective(1000px) rotateY(-3deg);box-shadow:5px 8px 0 #101d3b55,0 20px 30px #080f354d}
+ .freezer-canopy{border-bottom-width:3px;border-radius:7px 7px 0 0;padding-inline:5%}.freezer-canopy>span{font-size:8px}.freezer-canopy>img{width:31%}
+ .freezer-cabinet{gap:4px;padding:5px 5px 3px}.freezer-bay{border-width:2px}.freezer-interior{inset:1px 3px}.freezer-shelf{padding:4px 2px 0}.freezer-shelf-edge{height:5px;margin-inline:-2px}.freezer-products{gap:1px;padding-bottom:1px}.freezer-handle{width:3px}.freezer-badge img{width:14px;height:14px}.stockists-bottom-cue{left:50%;transform:translateX(-50%);bottom:0}
+}
+@media(max-height:650px) and (min-width:641px){.stockists-page .stockists-freezer-hero h1{font-size:clamp(30px,6.5svh,48px)}.stockists-freezer-layout{padding-bottom:16px}.stockists-freezer-hero .story-kicker{font-size:10px}.stockists-page .stockists-freezer-hero h1{margin-block:12px 18px}}
+@media(prefers-reduced-motion:reduce){.stockists-freezer{animation:none}.freezer-products img{transition:none}.stockists-freezer-hero h1{animation:none!important}}
+/* Bound both columns explicitly so intrinsic product sizes cannot expand the scene. */
+.stockists-page .stockists-freezer-hero .stockists-hero-inner{width:min(1280px,calc(100% - 64px));margin-inline:auto}
+.stockists-freezer-layout{width:100%;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,64px)}
+.stockists-freezer-scene{min-width:0;height:min(60svh,540px);max-height:100%;width:100%}
+.stockists-freezer{width:100%;height:100%;min-width:0;max-width:100%;max-height:none;aspect-ratio:auto}
+.stockists-page .stockists-freezer-hero .stockists-hero-copy h1{width:100%;max-width:100%;padding:0;font-size:clamp(36px,min(4.25vw,7svh),68px);line-height:1.03;overflow-wrap:normal;word-break:normal;text-wrap:initial}
+.stockists-freezer-hero .breadcrumbs{color:#c7d8ed}.stockists-freezer-hero .breadcrumbs a{color:#c7d8ed}
+@media(max-width:980px) and (min-width:641px){.stockists-freezer-layout{grid-template-columns:1fr 1fr;gap:24px}.stockists-page .stockists-freezer-hero .stockists-hero-copy h1{font-size:clamp(32px,4.3vw,46px)}.stockists-freezer-scene{height:min(55svh,450px)}}
+@media(max-width:640px){
+ .stockists-page .stockists-freezer-hero .stockists-hero-inner{width:calc(100% - 36px);margin-inline:auto}
+ .stockists-freezer-layout{grid-template-columns:1fr;gap:14px}
+ .stockists-page .stockists-freezer-hero .stockists-hero-copy h1{font-size:clamp(29px,min(8.4vw,5.6svh),45px);line-height:1.02}
+ .stockists-freezer-scene{width:min(100%,430px);height:100%;min-height:0;max-height:100%;padding:2px 4px 8px}
+ .stockists-freezer{width:100%;height:100%;max-height:100%}
+}

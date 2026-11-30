@@ -960,14 +960,21 @@
     updateHead(path,"Somos IceMan — Lo hacemos fácil. Tú lo haces especial.","Conoce IceMan, una marca ecuatoriana con más de 20 años cerca de tu mesa.");
   }
   function stockistsPage(path) {
-    const heroPacks = ["air-fryer","edamame-grano","papas-rejilla"];
-    const packMarkup = heroPacks.map((name,index)=>`<img src="${cutoutAsset(name)}" alt="" class="stockists-hero-pack stockists-hero-pack-${index+1}" ${index===0?'fetchpriority="high" loading="eager"':'loading="eager"'} decoding="async">`).join("");
-    const ribbonText = "CERCA DE TI • CERCA DE TU MESA • ENCUENTRA TU FAVORITO • SIEMPRE ICEMAN";
+    const freezerBays = [
+      [["air-fryer","air-fryer"],["aros-cebolla","aros-cebolla"],["papas-rejilla","papas-rejilla"]],
+      [["edamame-grano","edamame-grano"],["mix-jardinera-450","mix-jardinera-450"],["arvejas","arvejas"]],
+      [["smoothie-red","smoothie-red"],["smoothie-green","smoothie-green"],["waffle","waffle"]]
+    ];
+    const freezerMarkup = `<div class="stockists-freezer" role="img" aria-label="Congelador IceMan con papas, vegetales, smoothies y waffles en sus repisas">
+      <div class="freezer-canopy"><img src="${projectBase}/assets/iceman-wordmark-white.webp" alt="" width="150" height="40"><span>Lo hacemos fácil.<br>Tú lo haces especial.</span></div>
+      <div class="freezer-cabinet">${freezerBays.map(rows=>`<div class="freezer-bay"><div class="freezer-interior">${rows.map(row=>`<div class="freezer-shelf"><div class="freezer-products">${row.map(name=>{const src=name === "smoothie-green" ? optimizedImage(`${projectBase}/assets/catalog/cutout/smoothie-green.png`) : floatingPackCutouts[name] || cutoutAsset(name);return `<img src="${src}"${responsiveImageAttrs(src,"(max-width: 640px) 12vw, 95px")} alt="" width="150" height="200" loading="eager" decoding="async">`;}).join("")}</div><div class="freezer-shelf-edge" aria-hidden="true"></div></div>`).join("")}</div><div class="freezer-glass" aria-hidden="true"><span class="freezer-handle"></span></div></div>`).join("")}</div>
+      <div class="freezer-plinth" aria-hidden="true"><span class="freezer-vent"></span><span class="freezer-badge"><img src="${projectBase}/assets/iceman-symbol-cyan.webp" alt="" width="20" height="20"></span></div>
+    </div>`;
+    const snowflake = `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M50 4v92M10 27l80 46M10 73l80-46M36 12l14 14 14-14M36 88l14-14 14 14M10 43l19-5-5-19M76 81l-5-19 19-5M10 57l19 5-5 19M76 19l-5 19 19 5"/></svg>`;
     const content = `<div class="stockists-page">
-      <section class="brand-page-intro stockists-hero" aria-labelledby="stockists-hero-title"><div class="stockists-snowflake stockists-snowflake-one" aria-hidden="true">❄</div><div class="stockists-snowflake stockists-snowflake-two" aria-hidden="true">❄</div><div class="wrap stockists-hero-inner">${breadcrumbs([{name:"Inicio",href:"/"},{name:"Dónde encontrarnos"}])}<div class="stockists-hero-copy"><span class="story-kicker">CERCA DE TU MESA</span><h1 id="stockists-hero-title"><span>Encuentra productos IceMan</span><em>En tu supermercado favorito</em></h1><a class="stockists-scroll-link" href="#establecimientos">Baja y encuentra tu favorito ${iconArrow("down")}</a></div><div class="stockists-hero-packs" aria-hidden="true">${packMarkup}</div></div></section>
-      <div class="stockists-ribbon" aria-label="Cerca de ti, cerca de tu mesa, encuentra tu favorito, siempre IceMan"><div class="stockists-ribbon-track"><div>${ribbonText}</div><div aria-hidden="true">${ribbonText}</div></div></div>
+      <section class="brand-page-intro stockists-hero stockists-freezer-hero" aria-labelledby="stockists-hero-title"><div class="stockists-snowflake stockists-snowflake-one">${snowflake}</div><div class="wrap stockists-hero-inner">${breadcrumbs([{name:"Inicio",href:"/"},{name:"Dónde encontrarnos"}])}<div class="stockists-freezer-layout"><div class="stockists-hero-copy"><span class="story-kicker">CERCA DE TI. CERCA DE TU MESA.</span><h1 id="stockists-hero-title"><span>Encuentra<br>productos IceMan</span><em>en tu supermercado favorito.</em></h1><a class="stockists-scroll-link" href="#establecimientos">Descubre dónde encontrarnos ${iconArrow("down")}</a></div><div class="stockists-freezer-scene">${freezerMarkup}</div></div><a class="stockists-bottom-cue" href="#establecimientos" aria-label="Ver establecimientos">${iconArrow("down")}</a></div></section>
       <section class="stockists-directory" id="establecimientos" aria-labelledby="stockists-directory-title"><div class="wrap"><div class="stockists-directory-head"><div><span class="story-kicker">01 / CERCA DE TI</span><h2 id="stockists-directory-title">Dónde encontrarnos</h2></div><p>La disponibilidad y el surtido pueden variar según el establecimiento y el local.</p></div><ul class="stockists-grid">${stockists.map((item,index)=>`<li style="--stockist-index:${index}"><div class="stockists-logo-frame stockists-logo-frame-${item.logo.replace(/\.[^.]+$/, "").replace(/[^a-z0-9-]/gi, "-")}"><img src="${optimizedImage(`${projectBase}/assets/stockists/${item.logo}`)}" alt="${escapeHTML(item.name)}" loading="lazy" decoding="async"></div><h3>${escapeHTML(item.name)}</h3></li>`).join("")}</ul><a href="/contacto" data-link class="text-link">¿Necesitas ayuda? Contacta con IceMan ${iconArrow()}</a></div></section>
-      <section class="stockists-closing" aria-labelledby="stockists-closing-title"><div class="wrap"><div class="stockists-closing-packs" aria-hidden="true">${floatPacks("",["mix-jardinera-450","smoothie-red","waffle"])}</div><span class="story-kicker">UNA IDEA PARA TU PRÓXIMA COMIDA</span><h2 id="stockists-closing-title">Ya sabes dónde encontrarnos.<br><em>Ahora, ¿qué vamos a cocinar?</em></h2><div class="stockists-closing-actions"><a href="/recetas" data-link class="btn btn-primary">Explora nuestras recetas ${iconArrow()}</a><a href="/productos" data-link class="stockists-products-link">Descubre nuestros productos ${iconArrow()}</a></div></div></section>
+      <section class="stockists-closing" aria-labelledby="stockists-closing-title"><div class="wrap"><span class="story-kicker">UNA IDEA PARA TU PRÓXIMA COMIDA</span><h2 id="stockists-closing-title">Ya sabes dónde encontrarnos.<br><em>Ahora, ¿qué vamos a cocinar?</em></h2><div class="stockists-closing-actions"><a href="/recetas" data-link class="btn btn-primary">Explora nuestras recetas ${iconArrow()}</a><a href="/productos" data-link class="stockists-products-link">Descubre nuestros productos ${iconArrow()}</a></div></div></section>
     </div>`;
     pageShell(content,path);
     const page = root.querySelector(".stockists-page");
@@ -976,10 +983,7 @@
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
       const revealObserver = new IntersectionObserver(entries=>entries.forEach(entry=>{if(!entry.isIntersecting)return;entry.target.classList.add("is-visible");revealObserver.unobserve(entry.target);}),{threshold:.12,rootMargin:"0px 0px -3% 0px"});
       page.querySelectorAll(".stockists-grid li").forEach(card=>reducedMotion.matches?card.classList.add("is-visible"):revealObserver.observe(card));
-      const ribbon=page.querySelector(".stockists-ribbon");
-      const ribbonObserver=new IntersectionObserver(([entry])=>ribbon?.classList.toggle("is-offscreen",!entry.isIntersecting));
-      if(ribbon) ribbonObserver.observe(ribbon);
-      stockistsCleanup=()=>{revealObserver.disconnect();ribbonObserver.disconnect();};
+      stockistsCleanup=()=>revealObserver.disconnect();
     }
     updateHead(path,"Dónde encontrarnos","Consulta los establecimientos donde encuentras productos IceMan en Ecuador.");
   }
