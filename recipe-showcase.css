@@ -9,8 +9,7 @@
 .recipe-experience .recipe-discovery-heading p{max-width:300px;margin:0 0 6px;color:#d5e7f4;font-size:16px;line-height:1.55}
 .recipe-showcase{padding:clamp(18px,3vw,36px);border:1px solid rgba(255,255,255,.1);border-radius:30px;background:#1a3170;box-shadow:0 25px 65px rgba(4,10,37,.18)}
 .recipe-experience .recipe-marquee{position:relative;z-index:1;margin:28px calc((min(1280px,100vw - 48px) - 100vw)/2) 30px;padding:15px 0;background:#ffd133;color:#142256;box-shadow:0 12px 28px rgba(2,8,34,.28)}
-.recipe-experience .recipe-marquee:before,.recipe-experience .recipe-marquee:after{position:absolute;right:0;left:0;height:3px;background:repeating-linear-gradient(90deg,#142256 0 24px,transparent 24px 40px);content:"";opacity:.72}
-.recipe-experience .recipe-marquee:before{top:5px}.recipe-experience .recipe-marquee:after{bottom:5px}
+.recipe-experience .recipe-marquee:before,.recipe-experience .recipe-marquee:after{content:none}
 .recipe-experience .recipe-marquee-window{margin:0;overflow:hidden}.recipe-experience .recipe-marquee-track{animation:recipe-travel 72s linear infinite}.recipe-experience .recipe-marquee-track>div{gap:22px;padding:0 22px}.recipe-experience .recipe-marquee a{color:#142256;font-size:13px;font-weight:850;letter-spacing:.015em;text-transform:uppercase}.recipe-experience .recipe-marquee span{color:#1b9dc5}.recipe-experience .recipe-marquee>button{right:12px;z-index:2;min-height:34px;padding:7px 10px;border:1px solid rgba(20,34,86,.38);border-radius:20px;background:#ffd133;color:#142256;font-size:9px;font-weight:850;text-transform:uppercase}
 .recipe-experience .recipe-feature-panel{margin:0;scroll-margin-top:90px}
 .recipe-scene{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr);gap:clamp(25px,5vw,74px);min-height:460px;align-items:center;padding:clamp(12px,2vw,24px);border-radius:22px;background:linear-gradient(125deg,#184c93,#0d3480)}
@@ -109,8 +108,6 @@
 .recipe-experience .recipe-discovery-heading p{flex:0 0 min(25%,290px);margin:0 0 8px;color:#d3e1f1;font-size:clamp(15px,1.22vw,17px);line-height:1.65}
 .recipe-experience .recipe-discovery-watermark{z-index:0;top:clamp(118px,15vw,208px);left:50%;color:rgba(116,218,247,.085);font-size:clamp(168px,26vw,370px);text-shadow:0 20px 48px rgba(33,185,229,.08);-webkit-text-stroke:1px rgba(142,225,249,.09)}
 .recipe-experience .recipe-marquee{z-index:2;display:flex;align-items:center;min-height:66px;margin:clamp(28px,3.4vw,46px) calc((min(1280px,100vw - 48px) - 100vw)/2) clamp(30px,3.5vw,48px);padding:16px 0;background:#ffd133;box-shadow:0 10px 24px rgba(2,8,34,.22);contain:paint}
-.recipe-experience .recipe-marquee:before,.recipe-experience .recipe-marquee:after{height:2px;background:repeating-linear-gradient(90deg,#142256 0 22px,transparent 22px 36px);opacity:.68}
-.recipe-experience .recipe-marquee:before{top:5px}.recipe-experience .recipe-marquee:after{bottom:5px}
 .recipe-experience .recipe-marquee-window{width:100%;min-width:0;margin:0;mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
 .recipe-experience .recipe-marquee-track{animation:recipe-travel 92s linear infinite;will-change:transform}
 .recipe-experience .recipe-marquee-track>div{align-items:center;gap:clamp(18px,2.3vw,32px);padding:0 clamp(18px,2.3vw,32px)}
