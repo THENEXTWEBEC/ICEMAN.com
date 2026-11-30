@@ -735,6 +735,9 @@
 
   function renderCatalogResults(filter, query = "") {
     activeFilter = filter;
+    // Phones have limited bandwidth and should decode only the first visible
+    // comparison immediately. Desktop keeps the existing four-card preload.
+    const eagerCardLimit = window.matchMedia("(max-width: 820px)").matches ? 1 : 4;
     const normal = query.trim().toLocaleLowerCase("es");
     let shown = products.filter((product) => (filter === "todos" || product.category === filter) && (!normal || [product.name, product.brand, product.presentation, product.sap || "", categoryLabel(product.category)].join(" ").toLocaleLowerCase("es").includes(normal)));
     const content = document.getElementById("catalog-content");
@@ -747,13 +750,13 @@
       return;
     }
     if (filter !== "todos") {
-      content.innerHTML = `<div class="product-grid">${shown.map((product, index) => productCard(product, index === 0, index < 4)).join("")}</div>`;
+      content.innerHTML = `<div class="product-grid">${shown.map((product, index) => productCard(product, index === 0, index < eagerCardLimit)).join("")}</div>`;
       refreshComparisons();
       setupMotion(content);
       return;
     }
     const grouped = categories.map((category) => ({ category, items: shown.filter((product) => product.category === category.slug) })).filter((group) => group.items.length);
-    content.innerHTML = grouped.map(({ category, items }, groupIndex) => `<section class="category-section"><h2>${escapeHTML(category.name)}</h2><div class="product-grid">${items.map((product, index) => productCard(product, groupIndex === 0 && index === 0, groupIndex === 0 && index < 4)).join("")}</div></section>`).join("");
+    content.innerHTML = grouped.map(({ category, items }, groupIndex) => `<section class="category-section"><h2>${escapeHTML(category.name)}</h2><div class="product-grid">${items.map((product, index) => productCard(product, groupIndex === 0 && index === 0, groupIndex === 0 && index < eagerCardLimit)).join("")}</div></section>`).join("");
     refreshComparisons();
     setupMotion(content);
   }
@@ -830,10 +833,10 @@
     "papa-steak": {image:"catalog/prepared/papa-steak.png",alt:"Papa Steak preparada y servida en un plato verde"},
     "papas-spices": {image:"catalog/prepared/papas-spices.png",alt:"Papas con especias preparadas y servidas en un plato verde"},
     "papas-finas-hierbas": {image:"catalog/prepared/papas-finas-hierbas.png",alt:"Papas con finas hierbas preparadas y servidas en un plato verde"},
-    "papas-rejilla": {image:"catalog/prepared-cutout/papas-rejilla-correcta-20261130.png",alt:"Papas rejilla preparadas y servidas en un plato verde",source:"prepared",eager:true},
+    "papas-rejilla": {image:"catalog/prepared-cutout/papas-rejilla-correcta-20261130.png",alt:"Papas rejilla preparadas y servidas en un plato verde",source:"prepared"},
     "hash-brown": {image:"catalog/prepared/hash-brown.png",alt:"Hash Brown preparado y servido en un plato verde"},
     "aros-de-cebolla": {image:"catalog/prepared/aros-de-cebolla.png",alt:"Aros de cebolla preparados y servidos en un plato verde"},
-    "croqueta-de-yuca": {image:"catalog/prepared-cutout/croqueta-de-yuca-transparent-20261127.webp",alt:"Croquetas de yuca preparadas y servidas en un plato verde",source:"prepared",eager:true},
+    "croqueta-de-yuca": {image:"catalog/prepared-cutout/croqueta-de-yuca-transparent-20261127.webp",alt:"Croquetas de yuca preparadas y servidas en un plato verde",source:"prepared"},
     "zanahoria-ondulada": {image:"catalog/prepared/zanahoria-ondulada.png",alt:"Zanahoria ondulada servida en un plato verde"},
     "ensalada-rusa": {image:"catalog/prepared/ensalada-rusa.png",alt:"Ensalada rusa servida en un plato verde"},
     "maiz-dulce-450": {image:"catalog/prepared/maiz-dulce-450.png",alt:"Maíz dulce preparado y servido en un plato verde"},
@@ -898,8 +901,9 @@
     const dishBaseSrc = dish.preferPng ? `${projectBase}/assets/${dish.image}?v=croqueta-plato-20261127` : product.slug === "papas-rejilla" ? `${projectBase}/assets/${dish.image}?v=rejilla-20261130` : optimizedImage(dishAssetPath);
     const dishSrc = dishBaseSrc;
     const dishResponsiveAttrs = dish.preferPng ? "" : responsiveImageAttrs(dishSrc, imageSizes) || responsiveEditorialImageAttrs(dishSrc, imageSizes);
-    // Load the yuca dish immediately so the prepared side is visible on first render.
-    const dishEagerImage = eagerImage || dish.eager;
+    // Only prioritize dishes in the initially visible product card; defer all
+    // remaining comparisons until they approach the viewport.
+    const dishEagerImage = eagerImage;
     const deferDishImage = !dishEagerImage;
     const dishImageAttrs = deferDishImage
       ? `data-deferred-src="${dishSrc}"${dishResponsiveAttrs.replace(/\bsrcset=/, "data-deferred-srcset=").replace(/\bsizes=/, "data-deferred-sizes=")}`
