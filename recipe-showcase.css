@@ -298,3 +298,9 @@
   text-shadow:none;
   filter:none;
 }
+
+/* Black dots separate each recipe, including the looping seam. */
+.recipe-experience .recipe-marquee-track>div{--recipe-separator-gap:clamp(18px,2.3vw,32px);gap:var(--recipe-separator-gap);padding-inline:calc(var(--recipe-separator-gap)/2)}
+.recipe-experience .recipe-marquee-track a{position:relative}
+.recipe-experience .recipe-marquee-track a:before{content:"";position:absolute;left:calc(var(--recipe-separator-gap)/-2 - 3px);top:50%;width:6px;height:6px;border-radius:50%;background:#000;transform:translateY(-50%);pointer-events:none}
+@media(max-width:600px){.recipe-experience .recipe-marquee-track>div{--recipe-separator-gap:17px}}
