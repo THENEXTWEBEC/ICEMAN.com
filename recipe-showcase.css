@@ -327,3 +327,15 @@
     left:-3%;bottom:-12%;width:64%;height:70%;
   }
 }
+
+/* Edamame uses one continuous dish photo and a true transparent package.
+   Avoid compositing mismatched wood and plate fragments. */
+.recipe-experience .recipe-scene-photo--edamame .recipe-scene-dish{
+  clip-path:inset(0 0 14.1% 0);
+}
+.recipe-experience .recipe-scene-photo--edamame .recipe-scene-pack{
+  left:6%;right:auto;bottom:-4%;width:35%;height:auto;
+  max-height:none;aspect-ratio:auto;object-fit:contain;
+  object-position:bottom left;transform:none;
+  filter:none;
+}
