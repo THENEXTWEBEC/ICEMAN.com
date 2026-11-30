@@ -1532,3 +1532,10 @@ body:has(.home-hero-journey) .site-header .brand-official-logo{width:158px;heigh
 .stockists-hero-copy{width:min(900px,70%);padding:40px 0}
 .stockists-page .stockists-hero-copy h1{max-width:900px;margin:18px 0 22px;font-size:clamp(58px,6.4vw,98px)}
 @media(max-width:640px){.stockists-hero-copy{padding:36px 0 0}.stockists-page .stockists-hero-copy h1{font-size:clamp(40px,10.5vw,60px);line-height:.94}}
+
+/* Keep the stockists opening scene within one viewport on desktop and mobile. */
+.stockists-page .brand-page-intro.stockists-hero{height:calc(100svh - 76px);min-height:560px;padding:16px 0}
+.stockists-hero-inner{height:100%;min-height:0}
+.stockists-hero-copy{margin:auto 0;padding:20px 0}
+.stockists-page .stockists-hero-copy h1{margin:14px 0 18px;font-size:clamp(56px,5.5vw,80px);line-height:.9}
+@media(max-width:640px){.stockists-page .brand-page-intro.stockists-hero{height:calc(100svh - 64px);min-height:600px;padding:12px 0}.stockists-hero-inner{height:100%;min-height:0}.stockists-hero-copy{margin:0;padding:20px 0 0}.stockists-page .stockists-hero-copy h1{margin:13px 0 13px;font-size:clamp(40px,10.5vw,53px);line-height:.94}}
