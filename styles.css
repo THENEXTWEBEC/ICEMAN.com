@@ -179,3 +179,10 @@ html,body,#app{max-width:100%}html,body{overflow-x:clip}body{min-width:0}img{dis
   .site-footer .footer-brand-block{background:transparent!important}
   .site-footer .footer-official-logo{background:transparent!important;filter:grayscale(1) invert(1) contrast(1.2)!important;mix-blend-mode:screen!important;box-shadow:none!important}
 }
+
+
+/* Keep recipe detail headlines composed and centered on long names. */
+.recipe-detail .editorial-detail-copy h1{max-width:760px;font-size:clamp(38px,3.5vw,52px);line-height:1.04}
+.recipe-detail .editorial-detail-image.recipe-visual-dish>img[src*="recipe-salmon-edamame-clean"]{object-position:50% 12%!important}
+@media(max-width:820px){.recipe-detail .editorial-detail-copy h1{font-size:clamp(36px,6vw,48px)}}
+@media(max-width:560px){.recipe-detail .editorial-detail-copy h1{font-size:clamp(33px,8.2vw,40px)}}
