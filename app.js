@@ -653,7 +653,10 @@
     const cards = editorial.occasions.map((occasion) => {
       const taggedRecipes = recipes.filter((recipe) => recipe.occasions.includes(occasion.slug));
       const usesOccasionProduct = (recipe) => recipe.products.some((slug) => occasion.products.includes(slug));
-      const recipe = taggedRecipes.find(usesOccasionProduct) || taggedRecipes[0] || recipes.find(usesOccasionProduct);
+      const recipe = recipes.find((item) => item.slug === occasion.recipeSlug)
+        || taggedRecipes.find(usesOccasionProduct)
+        || taggedRecipes[0]
+        || recipes.find(usesOccasionProduct);
       if (!recipe) return "";
       const image = editorialImage(occasion.image);
       return `<a class="occasion-card" href="${editorialPath(recipe)}" data-link>
