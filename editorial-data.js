@@ -27,7 +27,7 @@ window.ICEMAN_EDITORIAL = {
       description: "Pollo dorado con aros de cebolla crujientes, ensalada fresca y salsa ligera de yogur.",
       category: "Recetas", time: "", servings: "4",
       image: "editorial/recipe-onion-chicken-plate.webp", homeImage: "editorial/home-recipe-onion-chicken-v2.webp", heroAlt: "Pollo a las hierbas con aros de cebolla y ensalada de repollo morado",
-      products: ["aros-de-cebolla"], tags: ["pollo", "ensalada", "repollo morado", "aros de cebolla"], occasions: ["cena", "fin-de-semana"],
+      products: ["aros-de-cebolla"], tags: ["pollo", "ensalada", "repollo morado", "aros de cebolla", "almuerzo en domingo"], occasions: ["cena", "fin-de-semana", "almuerzo-domingo"],
       ingredients: ["400 g de aros de cebolla IceMan", "600 g de pechuga de pollo en tiras", "1 cucharada de aceite de oliva", "1 diente de ajo picado", "1 cucharadita de orégano", "Sal y pimienta al gusto", "Para la ensalada", "2 tazas de repollo morado cortado fino", "1 zanahoria rallada", "½ pepino cortado en medias lunas", "Jugo de 1 limón", "1 cucharada de aceite de oliva", "Sal al gusto", "Para la salsa", "½ taza de yogur natural sin azúcar", "½ diente de ajo rallado", "1 cucharadita de jugo de limón", "Perejil picado y sal al gusto"],
       steps: ["Mezcla el repollo, la zanahoria y el pepino. Aliña con limón, aceite y sal justo antes de servir.", "Combina el yogur con el ajo, el limón, el perejil y la sal. Conserva la salsa en refrigeración.", "Sazona el pollo con aceite, ajo, orégano, sal y pimienta. Dóralo en una sartén hasta que esté completamente cocido por dentro.", "Cocina los aros directamente congelados siguiendo el método, el tiempo y la temperatura indicados en el empaque.", "Sirve el pollo, los aros y la ensalada. Presenta la salsa aparte. Cocina los aros al final para servirlos calientes y crujientes."]
     },
@@ -89,7 +89,7 @@ window.ICEMAN_EDITORIAL = {
     }
   ],
   occasions: [
-    { slug: "peliculas", recipeSlug: "pollo-hierbas-aros-cebolla-ensalada-repollo", title: "Noche de películas", text: "Prepara algo para picar y disfruta la función en casa.", image: "editorial/occasion-movie-night.webp", products: ["papas-air-fryer", "aros-de-cebolla", "hash-brown"], tags: ["snacks", "reunión"] },
+    { slug: "almuerzo-domingo", recipeSlug: "pollo-hierbas-aros-cebolla-ensalada-repollo", title: "Almuerzo en domingo", text: "Comparte un almuerzo en casa con pollo, ensalada fresca y aros de cebolla crujientes.", image: "editorial/occasion-sunday-lunch.png", products: ["aros-de-cebolla"], tags: ["almuerzo", "domingo", "familia"] },
     { slug: "partido", recipeSlug: "brochetas-carne-papas-rejilla-chimichurri", title: "Partido con amigos", text: "Una picada variada para acompañar cada jugada.", image: "editorial/occasion-football-gathering.webp", products: ["papas-air-fryer", "aros-de-cebolla", "hash-brown"], tags: ["picada", "reunión"] },
     { slug: "reunion", recipeSlug: "carne-plancha-papas-onduladas-salsa-ajo", title: "Reunión en casa", text: "Opciones para poner al centro y compartir sin complicaciones.", image: "editorial/occasion-home-sharing.webp", products: ["croqueta-de-yuca", "aros-de-cebolla", "papas-spices"], tags: ["picada", "snacks"] },
     { slug: "cena", recipeSlug: "bowl-salmon-teriyaki-edamame-mayonesa-picante", title: "Cena rápida", text: "Resuelve el acompañamiento y adapta el plato a tu gusto.", image: "editorial/occasion-quick-dinner.webp", products: ["papas-air-fryer", "mix-jardinera-450", "waffle-glaseado"], tags: ["rápido", "cena"] },
