@@ -370,3 +370,13 @@
   .recipe-experience .recipe-scene-photo--waffles .recipe-scene-pack-isolated{width:100%}
   .recipe-experience .recipe-scene-photo--edamame .recipe-scene-pack{width:35%}
 }
+
+/* Bring the rejilla package into the same visual scale as the other recipes. */
+.recipe-experience .recipe-scene--blue .recipe-scene-pack{
+  width:51%;height:66.3%;left:-2.4%;bottom:-11%;
+}
+@media(max-width:600px){
+  .recipe-experience .recipe-scene--blue .recipe-scene-pack{
+    width:54.4%;height:59.5%;left:-1.5%;bottom:-11%;
+  }
+}
