@@ -1014,7 +1014,9 @@
           const kind = img.closest(".comparison-pack") ? "pack" : "dish";
           const orientation = comparison.dataset[kind === "pack" ? "packageOrientation" : "dishOrientation"] || "vertical";
           const profile = profiles[orientation] || profiles.vertical;
-          const targetScale=Math.min(bounds.width*profile[0]/visibleWidth,bounds.height*profile[1]/visibleHeight);
+          // Reduce only the Papa Steak dish by 5% on desktop, preserving silhouette centering.
+          const desktopDishScale = kind === "dish" && comparison.dataset.comparisonProduct === "papa-steak" && window.matchMedia("(min-width: 821px)").matches ? .95 : 1;
+          const targetScale=Math.min(bounds.width*profile[0]/visibleWidth,bounds.height*profile[1]/visibleHeight)*desktopDishScale;
           const authoredScale=Number(comparison.style.getPropertyValue(`--${kind}-size`)) || 1;
           const offsetX=Number(comparison.style.getPropertyValue(`--${kind}-offset-x`)) || 0;
           const offsetY=Number(comparison.style.getPropertyValue(`--${kind}-offset-y`)) || 0;
