@@ -304,3 +304,26 @@
 .recipe-experience .recipe-marquee-track a{position:relative}
 .recipe-experience .recipe-marquee-track a:before{content:"";position:absolute;left:calc(var(--recipe-separator-gap)/-2 - 3px);top:50%;width:6px;height:6px;border-radius:50%;background:#000;transform:translateY(-50%);pointer-events:none}
 @media(max-width:600px){.recipe-experience .recipe-marquee-track>div{--recipe-separator-gap:17px}}
+
+/* Match the featured packages to the approved rejilla reference.
+   Align their visible lower-left edges and retain the supplied dish photos. */
+.recipe-experience .recipe-scene--violet .recipe-scene-pack{
+  left:2%;right:auto;bottom:-4%;width:49%;height:auto;
+  transform:translateY(11.5%);
+}
+.recipe-experience .recipe-scene--purple .recipe-scene-pack{
+  left:-4%;bottom:-12%;width:60%;height:78%;
+}
+.recipe-experience .recipe-scene-photo--waffles .recipe-scene-pack-isolated{
+  transform-origin:6.6% 89.7%;
+  transform:translate(.4%,-11.7%) scale(.5);
+}
+.recipe-experience .recipe-scene-photo--edamame .recipe-scene-pack-isolated{
+  transform-origin:7% 92.9%;
+  transform:translateY(-14.9%) scale(.65);
+}
+@media(max-width:600px){
+  .recipe-experience .recipe-scene--purple .recipe-scene-pack{
+    left:-3%;bottom:-12%;width:64%;height:70%;
+  }
+}
