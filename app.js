@@ -13,6 +13,7 @@
     "brochetas-carne-papas-rejilla-chimichurri": "editorial/recipe-brochetas-generated.png",
     "carne-plancha-papas-onduladas-salsa-ajo": "editorial/home-recipe-steak-fries-v2.webp?plate=20261127",
     "waffles-iceman-franui-frutos-rojos": "editorial/recipe-waffles-pack-reduced-20261127.png",
+    "pollo-hierbas-aros-cebolla-ensalada-repollo": "editorial/recipe-onion-chicken-plate.webp",
     "bowl-salmon-teriyaki-edamame-mayonesa-picante": "editorial/recipe-salmon-edamame-clean.png"
   };
   const recipeDishImage = (recipe) => cleanRecipeImages[recipe.slug] || recipeVisual(recipe).image;
@@ -691,12 +692,11 @@
     const visual=isRecipe ? recipeVisual(item) : null;
     if(visual) {
       const dishImage = recipeDishImage(item);
-      const usesProductionComposite = document.documentElement.dataset.icemanOptimized === "true"
-        && item.slug === "pollo-hierbas-aros-cebolla-ensalada-repollo";
+      
       item = {
         ...item,
         image:dishImage,
-        heroImage:usesProductionComposite ? "editorial/recipe-card-" + item.slug + ".webp" : dishImage,
+        heroImage:dishImage,
         heroAlt:visual.alt
       };
     }
