@@ -339,3 +339,34 @@
   object-position:bottom left;transform:none;
   filter:none;
 }
+
+/* All five recipe backgrounds share one frame and one lower edge. */
+.recipe-experience .recipe-scene-photo,
+.recipe-experience .recipe-scene-photo--supplied{
+  width:100%;height:clamp(340px,34vw,448px);aspect-ratio:auto;
+  margin:0;border-radius:13px;clip-path:none;overflow:visible;
+}
+.recipe-experience .recipe-scene-photo.recipe-scene-photo--supplied .recipe-scene-dish{
+  position:static;inset:auto;width:100%;height:100%;max-height:none;
+  aspect-ratio:auto;object-fit:cover;object-position:center 26%;
+  transform:none;clip-path:none;border-radius:inherit;
+}
+/* Preserve the approved package sizes while anchoring them to the common frame. */
+.recipe-experience .recipe-scene-photo--waffles .recipe-scene-pack-isolated{
+  inset:auto auto -4% 0;width:92%;height:auto;
+  transform-origin:6.6% 89.7%;
+  transform:translate(.4%,10.3%) scale(.605);
+}
+.recipe-experience .recipe-scene-photo--edamame .recipe-scene-pack{width:32.2%}
+@media(max-width:900px){
+  .recipe-experience .recipe-scene-photo,
+  .recipe-experience .recipe-scene-photo--supplied{height:auto;aspect-ratio:1.1}
+  .recipe-experience .recipe-scene-photo--waffles .recipe-scene-pack-isolated{width:100%}
+  .recipe-experience .recipe-scene-photo--edamame .recipe-scene-pack{width:35%}
+}
+@media(max-width:600px){
+  .recipe-experience .recipe-scene-photo,
+  .recipe-experience .recipe-scene-photo--supplied{height:auto;aspect-ratio:1.08;border-radius:9px}
+  .recipe-experience .recipe-scene-photo--waffles .recipe-scene-pack-isolated{width:100%}
+  .recipe-experience .recipe-scene-photo--edamame .recipe-scene-pack{width:35%}
+}
