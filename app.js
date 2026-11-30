@@ -829,7 +829,7 @@
     "papa-steak": {image:"catalog/prepared/papa-steak.png",alt:"Papa Steak preparada y servida en un plato verde"},
     "papas-spices": {image:"catalog/prepared/papas-spices.png",alt:"Papas con especias preparadas y servidas en un plato verde"},
     "papas-finas-hierbas": {image:"catalog/prepared/papas-finas-hierbas.png",alt:"Papas con finas hierbas preparadas y servidas en un plato verde"},
-    "papas-rejilla": {image:"catalog/prepared/papas-rejilla.png",alt:"Papas rejilla preparadas y servidas en un plato verde",source:"prepared"},
+    "papas-rejilla": {image:"catalog/prepared-cutout/papas-rejilla-correcta-20261130.png",alt:"Papas rejilla preparadas y servidas en un plato verde",source:"prepared",eager:true},
     "hash-brown": {image:"catalog/prepared/hash-brown.png",alt:"Hash Brown preparado y servido en un plato verde"},
     "aros-de-cebolla": {image:"catalog/prepared/aros-de-cebolla.png",alt:"Aros de cebolla preparados y servidos en un plato verde"},
     "croqueta-de-yuca": {image:"catalog/prepared-cutout/croqueta-de-yuca-transparent-20261127.webp",alt:"Croquetas de yuca preparadas y servidas en un plato verde",source:"prepared",eager:true},
@@ -894,7 +894,7 @@
     const pack = `<img src="${packSrc}"${responsiveImageAttrs(packSrc,imageSizes)} alt="Empaque de ${escapeHTML(product.name)}, ${escapeHTML(product.presentation)}" loading="${imageLoading}"${imagePriority} decoding="async">`;
     if (!dish) return `<div class="product-photo">${pack}</div>`;
     const dishAssetPath = dish.source === "prepared" ? `${projectBase}/assets/${dish.image}` : dish.image.startsWith("catalog/prepared/") ? `${projectBase}/assets/catalog/prepared-cutout/${dish.image.split("/").pop()}` : editorialImage(dish.image);
-    const dishBaseSrc = dish.preferPng ? `${projectBase}/assets/${dish.image}?v=croqueta-plato-20261127` : product.slug === "papas-rejilla" ? `${projectBase}/assets/catalog/prepared-cutout/papas-rejilla.png?v=rejilla-png-20261127` : optimizedImage(dishAssetPath);
+    const dishBaseSrc = dish.preferPng ? `${projectBase}/assets/${dish.image}?v=croqueta-plato-20261127` : product.slug === "papas-rejilla" ? `${projectBase}/assets/${dish.image}?v=rejilla-20261130` : optimizedImage(dishAssetPath);
     const dishSrc = dishBaseSrc;
     const dishResponsiveAttrs = dish.preferPng ? "" : responsiveImageAttrs(dishSrc, imageSizes) || responsiveEditorialImageAttrs(dishSrc, imageSizes);
     // Load the yuca dish immediately so the prepared side is visible on first render.
