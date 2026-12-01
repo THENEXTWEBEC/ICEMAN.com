@@ -448,3 +448,19 @@
   object-position:center;
   background:#e8f0f3;
 }
+
+/* Keep the official waffle pack visible over the weekend occasion photo. */
+.recipe-experience .recipe-occasions .occasion-card .occasion-package{
+  position:absolute;
+  z-index:2;
+  left:4%;
+  bottom:7%;
+  display:block;
+  width:clamp(82px,28%,180px);
+  height:auto;
+  object-fit:contain;
+  object-position:center;
+  background:transparent;
+  filter:drop-shadow(0 5px 8px rgba(5,9,34,.28));
+  pointer-events:none;
+}
