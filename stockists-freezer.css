@@ -74,3 +74,6 @@
 .stockists-freezer .freezer-pack{position:relative;display:block;flex:none;height:min(88%,68px);aspect-ratio:var(--pack-ratio);overflow:visible}
 .stockists-freezer .freezer-pack img{position:absolute;left:var(--pack-source-left);top:var(--pack-source-top);width:var(--pack-source-width);height:var(--pack-source-height);max-width:none;max-height:none;min-height:0;object-fit:contain;object-position:initial}
 @supports(height:1cqh){.stockists-freezer .freezer-pack{height:min(88cqh,48cqw)}}
+
+/* Keep “Encuentra” and “productos IceMan” on separate lines on mobile. */
+@media(max-width:640px){.stockists-page .stockists-freezer-hero .stockists-hero-copy h1 span br{display:block}}
