@@ -660,8 +660,12 @@
         || recipes.find(usesOccasionProduct);
       if (!recipe) return "";
       const image = editorialImage(occasion.image);
+      const packageOverlay = occasion.recipeSlug === "waffles-iceman-franui-frutos-rojos"
+        ? `<img class="occasion-package" src="${asset("waffle")}" alt="Empaque IceMan de waffles" loading="lazy" decoding="async">`
+        : "";
       return `<a class="occasion-card" href="${editorialPath(recipe)}" data-link>
         <img src="${image}"${responsiveEditorialImageAttrs(image, "(max-width: 600px) calc(100vw - 36px), (max-width: 900px) 50vw, 420px")} alt="" loading="lazy" decoding="async">
+        ${packageOverlay}
         <span class="occasion-overlay">
           <strong>${escapeHTML(occasion.title)}</strong>
           <span>${escapeHTML(occasion.text)}</span>
