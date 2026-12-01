@@ -94,3 +94,20 @@
  .stockists-freezer{width:100%;height:100%;max-width:none;max-height:100%}
  .stockists-freezer-image{width:auto;height:100%;max-width:100%;object-fit:contain;object-position:center}
 }
+
+/* Give the stockists hero more presence across desktop and mobile. */
+.stockists-freezer-hero .story-kicker{font-size:14px;letter-spacing:.14em}
+.stockists-page .stockists-freezer-hero .stockists-hero-copy h1{font-size:clamp(42px,min(5vw,9svh),84px);line-height:1.02}
+.stockists-freezer-hero .stockists-scroll-link{font-size:16px;min-height:50px}
+.stockists-freezer-scene{height:min(70svh,640px)}
+@media(max-width:980px) and (min-width:641px){
+ .stockists-page .stockists-freezer-hero .stockists-hero-copy h1{font-size:clamp(36px,min(4.8vw,8svh),54px)}
+ .stockists-freezer-scene{height:min(62svh,510px)}
+}
+@media(max-width:640px){
+ .stockists-freezer-hero .story-kicker{font-size:11px}
+ .stockists-page .stockists-freezer-hero .stockists-hero-copy h1{font-size:clamp(34px,min(9.2vw,6.2svh),51px);line-height:1.01}
+ .stockists-freezer-hero .stockists-scroll-link{font-size:14px;min-height:40px}
+ .stockists-freezer-layout{gap:10px}
+ .stockists-freezer-scene{width:min(100%,440px);height:min(100%,58svh);padding-bottom:6px}
+}
