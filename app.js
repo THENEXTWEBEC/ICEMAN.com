@@ -12,7 +12,7 @@
   const cleanRecipeImages = {
     "brochetas-carne-papas-rejilla-chimichurri": "editorial/recipe-brochetas-generated.png",
     "carne-plancha-papas-onduladas-salsa-ajo": "editorial/home-recipe-steak-fries-v2.webp?plate=20261127",
-    "waffles-iceman-franui-frutos-rojos": "editorial/recipe-waffles-pack-reduced-20261127.png",
+    "waffles-iceman-franui-frutos-rojos": "editorial/recipe-waffles-franui-clean.webp",
     "pollo-hierbas-aros-cebolla-ensalada-repollo": "editorial/recipe-onion-chicken-plate.webp",
     "bowl-salmon-teriyaki-edamame-mayonesa-picante": "editorial/recipe-salmon-edamame-clean.png"
   };
