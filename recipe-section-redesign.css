@@ -441,3 +441,10 @@
 @media (prefers-reduced-motion:reduce) {
   .recipe-experience .recipe-cover-package-frame { transition:none; }
 }
+
+/* Preserve the complete waffle package in the weekend occasion card. */
+.recipe-experience .recipe-occasions .occasion-card:last-child img{
+  object-fit:contain;
+  object-position:center;
+  background:#e8f0f3;
+}
