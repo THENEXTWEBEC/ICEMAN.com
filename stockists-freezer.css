@@ -82,3 +82,7 @@
 .stockists-freezer{width:auto;height:min(100%,72svh);max-width:100%;max-height:none;aspect-ratio:auto;display:flex;align-items:center;justify-content:center;border:0;border-radius:12px;background:#fff;box-shadow:0 25px 55px #080f354d;overflow:hidden;animation:freezer-enter .8s cubic-bezier(.2,.75,.25,1) both}
 .stockists-freezer-image{display:block;width:auto;height:100%;max-width:100%;object-fit:contain;object-position:center}
 @media(max-width:640px){.stockists-freezer-scene{min-height:0}.stockists-freezer{height:min(100%,48svh);width:auto;max-width:min(100%,42svh);border-radius:9px}.stockists-freezer-image{width:100%;height:100%;object-fit:contain}}
+
+/* Transparent freezer cutout sits directly on the navy hero. */
+.stockists-freezer{background:transparent;border-radius:0;box-shadow:none;overflow:visible}
+.stockists-freezer-image{filter:drop-shadow(0 24px 34px #080f354d)}
