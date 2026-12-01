@@ -86,3 +86,11 @@
 /* Transparent freezer cutout sits directly on the navy hero. */
 .stockists-freezer{background:transparent;border-radius:0;box-shadow:none;overflow:visible}
 .stockists-freezer-image{filter:drop-shadow(0 24px 34px #080f354d)}
+
+
+/* Mobile stockists hero: show the transparent freezer larger and centered below the copy. */
+@media(max-width:640px){
+ .stockists-freezer-scene{width:min(100%,390px);height:min(100%,54svh);margin:0 auto;padding:0 0 10px;transform:translateY(4px)}
+ .stockists-freezer{width:100%;height:100%;max-width:none;max-height:100%}
+ .stockists-freezer-image{width:auto;height:100%;max-width:100%;object-fit:contain;object-position:center}
+}
