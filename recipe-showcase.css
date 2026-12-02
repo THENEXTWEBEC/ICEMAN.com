@@ -388,3 +388,14 @@
 
 /* The waffle hero already uses a clean plate photo; hide the duplicate crop layer. */
 .recipe-experience .recipe-scene-photo--waffles .recipe-scene-pack-adjustment{display:none}
+
+
+/* Keep the supplied waffle photo as one intact image; no package-shaped cutout. */
+.recipe-experience .recipe-scene-photo--waffles .recipe-scene-dish{
+  width:100%;height:100%;max-height:none;aspect-ratio:auto;
+  object-fit:cover;object-position:center 48%;
+  border-radius:inherit;transform:none;clip-path:none;
+}
+.recipe-experience .recipe-scene-photo--waffles .recipe-scene-pack-adjustment{
+  display:none;
+}
