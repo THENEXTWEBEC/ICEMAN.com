@@ -384,3 +384,7 @@
 
 /* Keep the supplied waffle photo and package layers inside the frame on every screen size. */
 .recipe-experience .recipe-scene-photo--waffles{overflow:hidden}
+
+
+/* The waffle hero already uses a clean plate photo; hide the duplicate crop layer. */
+.recipe-experience .recipe-scene-photo--waffles .recipe-scene-pack-adjustment{display:none}
