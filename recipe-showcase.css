@@ -380,3 +380,7 @@
     width:54.4%;height:59.5%;left:-1.5%;bottom:-11%;
   }
 }
+
+
+/* Keep the supplied waffle photo and package layers inside the frame on every screen size. */
+.recipe-experience .recipe-scene-photo--waffles{overflow:hidden}
