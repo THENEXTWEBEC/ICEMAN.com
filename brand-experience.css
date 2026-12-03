@@ -1539,3 +1539,32 @@ body:has(.home-hero-journey) .site-header .brand-official-logo{width:158px;heigh
 .stockists-hero-copy{margin:auto 0;padding:20px 0}
 .stockists-page .stockists-hero-copy h1{margin:14px 0 18px;font-size:clamp(56px,5.5vw,80px);line-height:.9}
 @media(max-width:640px){.stockists-page .brand-page-intro.stockists-hero{height:calc(100svh - 64px);min-height:600px;padding:12px 0}.stockists-hero-inner{height:100%;min-height:0}.stockists-hero-copy{margin:0;padding:20px 0 0}.stockists-page .stockists-hero-copy h1{margin:13px 0 13px;font-size:clamp(40px,10.5vw,53px);line-height:.94}}
+
+/* Nosotros: compact the history scene on desktop without enlarging the photo. */
+@media (min-width:821px) {
+  .brand-story .story-history { padding-block:clamp(44px,5vw,72px); }
+  .brand-story .story-history > .wrap {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    grid-template-rows:auto auto auto auto;
+    column-gap:100px;
+    row-gap:24px;
+    align-items:start;
+  }
+  .brand-story .story-history > .wrap > .story-number { grid-column:1 / -1; grid-row:1; }
+  .brand-story .story-history-grid,
+  .brand-story .story-history-foot { display:contents; }
+  .brand-story .story-history-grid h2 { grid-column:1; grid-row:2; margin:0; }
+  .brand-story .story-history-copy { grid-column:2; grid-row:2 / 4; min-width:0; }
+  .brand-story .story-history-copy p:last-child { margin-bottom:0; }
+  .brand-story .story-history-foot img {
+    grid-column:1; grid-row:3 / 5; align-self:start;
+    width:72%; max-width:480px;
+  }
+  .brand-story .story-history-foot p {
+    grid-column:2; grid-row:4; align-self:start; margin:0;
+  }
+}
+@media (min-width:821px) and (max-width:1100px) {
+  .brand-story .story-history > .wrap { column-gap:50px; }
+}
