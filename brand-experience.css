@@ -1568,3 +1568,13 @@ body:has(.home-hero-journey) .site-header .brand-official-logo{width:158px;heigh
 @media (min-width:821px) and (max-width:1100px) {
   .brand-story .story-history > .wrap { column-gap:50px; }
 }
+
+@media(max-width:600px){
+  .comparison-line{
+    width:48px;
+    background:linear-gradient(to right,transparent calc(50% - 1px),#fff calc(50% - 1px),#fff calc(50% + 1px),transparent calc(50% + 1px));
+    pointer-events:auto;
+    touch-action:pan-y;
+    cursor:ew-resize;
+  }
+}
