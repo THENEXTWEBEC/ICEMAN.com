@@ -1161,6 +1161,35 @@
         requestAnimationFrame(() => panel.classList.add("is-entering"));
       }, { signal });
     }
+    let activeComparisonPointer = null;
+    const moveComparisonToPointer = (line, event) => {
+      const comparison = line.closest("[data-comparison]");
+      const range = comparison?.querySelector("[data-compare-range]");
+      const scene = line.closest(".comparison-scene");
+      if (!range || !scene) return;
+      const bounds = scene.getBoundingClientRect();
+      const value = Math.round(Math.max(0, Math.min(100, (event.clientX - bounds.left) / bounds.width * 100)));
+      range.value = String(value);
+      range.dispatchEvent(new Event("input", { bubbles:true }));
+    };
+    root.addEventListener("pointerdown", event => {
+      const line = event.target.closest?.(".comparison-line");
+      if (!line || !event.isPrimary) return;
+      activeComparisonPointer = { line, pointerId:event.pointerId };
+      line.setPointerCapture?.(event.pointerId);
+      moveComparisonToPointer(line, event);
+      event.preventDefault();
+    }, { signal });
+    root.addEventListener("pointermove", event => {
+      if (!activeComparisonPointer || activeComparisonPointer.pointerId !== event.pointerId) return;
+      moveComparisonToPointer(activeComparisonPointer.line, event);
+      event.preventDefault();
+    }, { signal });
+    const stopComparisonPointer = event => {
+      if (activeComparisonPointer?.pointerId === event.pointerId) activeComparisonPointer = null;
+    };
+    root.addEventListener("pointerup", stopComparisonPointer, { signal });
+    root.addEventListener("pointercancel", stopComparisonPointer, { signal });
     root.addEventListener("input", e=>{
       if (!e.target.matches("[data-compare-range]")) return;
       const value=Number(e.target.value);
