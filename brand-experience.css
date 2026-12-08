@@ -1642,3 +1642,36 @@ body:has(.home-hero-journey) .site-header .brand-official-logo{width:158px;heigh
     height: 122px;
   }
 }
+
+
+/* Balance the three IceMan packs into one centered mobile composition. */
+@media (max-width: 600px) {
+  .brand-story .hero-story-packs {
+    width: min(100%, 360px);
+    height: 220px;
+    margin: 22px auto 0;
+  }
+  .brand-story .hero-story-packs .pack-one {
+    top: auto;
+    right: auto;
+    bottom: 0;
+    left: 50%;
+    width: 43%;
+    height: 190px;
+    margin-left: -21.5%;
+  }
+  .brand-story .hero-story-packs .pack-two {
+    right: auto;
+    bottom: 0;
+    left: 0;
+    width: 27%;
+    height: 138px;
+  }
+  .brand-story .hero-story-packs .pack-three {
+    right: 0;
+    bottom: 0;
+    left: auto;
+    width: 27%;
+    height: 138px;
+  }
+}
