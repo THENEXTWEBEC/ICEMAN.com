@@ -1588,6 +1588,9 @@ body:has(.home-hero-journey) .site-header .brand-official-logo{width:158px;heigh
   .brand-story .story-hero:after {
     background: linear-gradient(180deg, rgba(19,26,63,.78) 0%, rgba(19,26,63,.46) 44%, rgba(19,26,63,.08) 73%, rgba(19,26,63,.18) 100%);
   }
+  .brand-story .story-hidden-photo {
+    clip-path: circle(150% at 50% 50%);
+  }
   .brand-story .story-hidden-photo img {
     object-position: 66% center;
   }
