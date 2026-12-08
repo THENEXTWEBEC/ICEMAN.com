@@ -1578,3 +1578,64 @@ body:has(.home-hero-journey) .site-header .brand-official-logo{width:158px;heigh
     cursor:ew-resize;
   }
 }
+
+/* Mobile Nosotros hero: separate the message from the product cluster. */
+@media (max-width: 600px) {
+  .brand-story .story-hero {
+    min-height: 660px;
+    background: #202958;
+  }
+  .brand-story .story-hero:after {
+    background: linear-gradient(180deg, rgba(19,26,63,.78) 0%, rgba(19,26,63,.46) 44%, rgba(19,26,63,.08) 73%, rgba(19,26,63,.18) 100%);
+  }
+  .brand-story .story-hidden-photo img {
+    object-position: 66% center;
+  }
+  .brand-story .story-hero-inner {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    padding-bottom: 18px;
+  }
+  .brand-story .story-hero-copy {
+    max-width: 34ch;
+    padding: 32px 0 0;
+  }
+  .brand-story .story-hero h1 {
+    max-width: 12ch;
+    margin: 18px 0 20px;
+    font-size: clamp(38px, 10.5vw, 46px);
+    line-height: .98;
+    letter-spacing: -.05em;
+  }
+  .brand-story .story-hero-actions {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .brand-story .story-scroll {
+    font-size: 11px;
+  }
+  .brand-story .hero-story-packs {
+    width: 90%;
+    height: 220px;
+    margin: 12px auto 0;
+  }
+  .brand-story .hero-story-packs .pack-one {
+    top: 0;
+    right: 18%;
+    width: 64%;
+    height: 190px;
+  }
+  .brand-story .hero-story-packs .pack-two {
+    left: 1%;
+    bottom: 0;
+    width: 38%;
+    height: 140px;
+  }
+  .brand-story .hero-story-packs .pack-three {
+    right: 1%;
+    bottom: 0;
+    width: 31%;
+    height: 122px;
+  }
+}
