@@ -1417,12 +1417,14 @@
         scheduleStories();
       };
       const purposeScene = root.querySelector("[data-story-purpose]");
+      const purposeWrap = purposeScene?.querySelector?.(".purpose-sticky");
+      const purposeSlides = purposeScene?.querySelectorAll?.(".purpose-photos img");
       const gestureScenes = [
         ...scenes,
-        ...(purposeScene ? [{
+        ...(purposeWrap && purposeSlides ? [{
           section: purposeScene,
-          wrap: purposeScene.querySelector(".purpose-sticky"),
-          slides: [...purposeScene.querySelectorAll(".purpose-photos img")],
+          wrap: purposeWrap,
+          slides: [...purposeSlides],
           travel: 0
         }] : [])
       ];
@@ -1438,8 +1440,11 @@
         const progress = limit((window.scrollY - start) / travel) * total;
         return {header, start, travel, total, progress};
       };
+      const hasStepClass = scene => scene.section.classList?.contains
+        ? scene.section.classList.contains("is-step-scrolling")
+        : Boolean(scene.section.classList?.has?.("is-step-scrolling"));
       const activeStepScene = () => gestureScenes.find(scene => {
-        if (!scene.section.classList.contains("is-step-scrolling") || scene.slides.length < 2) return false;
+        if (!hasStepClass(scene) || scene.slides.length < 2) return false;
         const header = root.querySelector(".site-header")?.offsetHeight || 76;
         const bounds = scene.section.getBoundingClientRect();
         return bounds.bottom > header + 4 && bounds.top < window.innerHeight - 4;
