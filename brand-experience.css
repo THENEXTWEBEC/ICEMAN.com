@@ -1675,3 +1675,21 @@ body:has(.home-hero-journey) .site-header .brand-official-logo{width:158px;heigh
     height: 166px;
   }
 }
+
+/* Mobile Nosotros: keep story scenes in the normal document scroll. */
+@media (max-width: 820px) {
+  .brand-story [data-story-selector],
+  .brand-story .story-purpose {
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+
+  .brand-story [data-story-selector] > .wrap,
+  .brand-story .purpose-sticky {
+    position: relative;
+    top: auto;
+    min-height: 0;
+    height: auto;
+  }
+}
