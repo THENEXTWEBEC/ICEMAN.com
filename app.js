@@ -1477,6 +1477,10 @@
         return true;
       };
       const handleStoryWheel = event => {
+        if (!event) {
+          cancelStorySelection();
+          return;
+        }
         if (Math.abs(event.deltaY) < 1 || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
         const scene = activeStepScene();
         if (!scene) {
