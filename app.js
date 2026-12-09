@@ -946,15 +946,16 @@
     {title:"INNOVACIÓN",text:"Buscamos productos y soluciones que abren nuevas posibilidades.",image:"editorial/innovation-potato-salad.jpeg",alt:"Ensalada rusa servida en un plato blanco"},
     {title:"CONFIANZA",text:"Cuidamos la calidad de todo lo que llevamos hasta ti.",image:"editorial/trust-family-celebration.jpeg",alt:"Dos mujeres junto a una mesa con flores, platos y productos IceMan"}
   ];
+  const storyStepMarkers = count => Array.from({length:Math.max(0,count)+1},()=>`<span class="story-step-marker" aria-hidden="true"></span>`).join("");
   function storySelector(items, id, title, hint, number) {
-    return `<section class="story-section story-selector" data-story-selector="${id}"><div class="wrap"><div class="story-section-head"><span class="story-number">${number} / SOMOS IceMan</span><h2>${title}</h2><p>${hint}</p></div><div class="story-selector-layout"><div class="story-options" role="group" aria-label="${title}">${items.map((item,i)=>`<button type="button" data-story-option="${i}" aria-pressed="${i===0}" aria-controls="story-panel-${id}"><span>0${i+1}</span>${item.title}<b aria-hidden="true">${iconArrow("up-right")}</b></button>`).join("")}</div><div class="story-panel" id="story-panel-${id}"><div class="story-panel-image">${items.map((item,i)=>`<div class="story-panel-slide${i===0?" is-visible":""}" aria-hidden="${i!==0}"><img src="${editorialImage(item.image)}" alt="${item.alt}" loading="lazy" decoding="async"></div>`).join("")}</div><figcaption><p aria-live="polite">${items[0].text}</p></figcaption></div></div></div></section>`;
+    return `<section class="story-section story-selector" data-story-selector="${id}"><div class="wrap"><div class="story-section-head"><span class="story-number">${number} / SOMOS IceMan</span><h2>${title}</h2><p>${hint}</p></div><div class="story-selector-layout"><div class="story-options" role="group" aria-label="${title}">${items.map((item,i)=>`<button type="button" data-story-option="${i}" aria-pressed="${i===0}" aria-controls="story-panel-${id}"><span>0${i+1}</span>${item.title}<b aria-hidden="true">${iconArrow("up-right")}</b></button>`).join("")}</div><div class="story-panel" id="story-panel-${id}"><div class="story-panel-image">${items.map((item,i)=>`<div class="story-panel-slide${i===0?" is-visible":""}" aria-hidden="${i!==0}"><img src="${editorialImage(item.image)}" alt="${item.alt}" loading="lazy" decoding="async"></div>`).join("")}</div><figcaption><p aria-live="polite">${items[0].text}</p></figcaption></div></div></div>${storyStepMarkers(items.length-1)}</section>`;
   }
   function aboutPage(path) {
     const words = "Hacerlo fácil no significa hacerlo siempre igual.".split(" ");
     const content = `<div class="brand-story"><section class="story-hero" data-reveal-hero><div class="story-hidden-photo" aria-hidden="true"><img src="${editorialImage(storyVisuals.hero.image)}"${responsiveEditorialImageAttrs(editorialImage(storyVisuals.hero.image),"100vw")} alt="${storyVisuals.hero.alt}" fetchpriority="high" decoding="async"></div><div class="wrap story-hero-inner"><div class="story-hero-copy"><span class="story-kicker">SOMOS IceMan</span><h1>Lo hacemos fácil.<br><em>Tú lo haces especial.</em></h1><p class="story-reveal-hint">Mueve el cursor o toca para destapar nuestra mesa</p><div class="story-hero-actions"><a href="#trayectoria" class="story-scroll">${iconArrow("down")} <span>Desliza para conocernos</span></a><button class="story-reveal-toggle" type="button" data-reveal-toggle aria-pressed="false">Descubre nuestra mesa ${iconArrow("up-right")}</button></div></div>${floatPacks("hero-story-packs")}</div></section>
     <section class="story-section story-history" id="trayectoria"><div class="wrap"><span class="story-number">02 / CERCA DE TI</span><div class="story-history-grid"><h2>Más de <em>20 años</em> cerca de tu mesa</h2><div class="story-history-copy"><p>IceMan es una marca ecuatoriana de alimentos congelados con más de 20 años de trayectoria. Forma parte de Kypross, una empresa especializada en la elaboración, importación y distribución de alimentos. Ofrecemos una amplia variedad de productos pensados para hacer más fáciles tus comidas de todos los días y abrirte nuevas posibilidades en la cocina.</p><p>A lo largo de los años hemos ampliado nuestras categorías y nuestra presencia en el país, manteniendo nuestro compromiso con la calidad, la variedad y la confianza. También queremos demostrarte que elegir congelados no significa renunciar al sabor ni al valor nutricional: procesos como IQF ayudan a conservar las características de los alimentos.</p></div></div><div class="story-history-foot"><img src="${editorialImage(storyVisuals.history.image)}" alt="${storyVisuals.history.alt}" loading="lazy" decoding="async"><p>Pensamos en ti, en tu familia y en las necesidades reales de cada día.</p></div></div></section>
     ${storySelector(storyConcepts,"concepts","Elegir IceMan significa elegir…","Desliza hacia abajo y mira cómo cambia la historia","03")}
-    <section class="story-purpose" data-story-purpose><div class="wrap purpose-sticky"><div class="purpose-copy"><span class="story-number">04 / NUESTRO PROPÓSITO</span><h2 aria-label="Hacerlo fácil no significa hacerlo siempre igual.">${words.map(w=>`<span aria-hidden="true">${w}</span>`).join(" ")}</h2><p>Existimos para que la falta de tiempo nunca limite la posibilidad de comer rico, crear algo diferente y compartir.</p></div><div class="purpose-photos">${storyVisuals.purpose.map((visual,i)=>`<img class="${i===0?"is-active":""}" src="${editorialImage(visual.image)}" alt="${visual.alt}" loading="lazy" decoding="async">`).join("")}</div></div></section>
+    <section class="story-purpose" data-story-purpose><div class="wrap purpose-sticky"><div class="purpose-copy"><span class="story-number">04 / NUESTRO PROPÓSITO</span><h2 aria-label="Hacerlo fácil no significa hacerlo siempre igual.">${words.map(w=>`<span aria-hidden="true">${w}</span>`).join(" ")}</h2><p>Existimos para que la falta de tiempo nunca limite la posibilidad de comer rico, crear algo diferente y compartir.</p></div><div class="purpose-photos">${storyVisuals.purpose.map((visual,i)=>`<img class="${i===0?"is-active":""}" src="${editorialImage(visual.image)}" alt="${visual.alt}" loading="lazy" decoding="async">`).join("")}</div></div>${storyStepMarkers(storyVisuals.purpose.length-1)}</section>
     ${storySelector(storyValues,"values","Así hacemos las cosas","Desliza hacia abajo para descubrir cómo vivimos estos valores","05")}
     <section class="story-closing"><div class="wrap"><span class="story-number">06 / ESTO RECIÉN EMPIEZA</span><h2>Hay mucho<br>por <em>descubrir.</em></h2><a class="btn btn-primary" href="/productos" data-link>Conoce nuestros productos ${iconArrow()}</a>${floatPacks("closing-packs",floatingPackSets.closing)}</div></section></div>`;
     pageShell(content,path);
@@ -989,29 +990,6 @@
   function setupExperience() {
     const controller = new AbortController(), signal = controller.signal;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    const syncStoryStepMarkers = (section, stepCount, distance) => {
-      const markers = [...section.querySelectorAll(":scope > .story-step-marker")];
-      if (!stepCount) { markers.forEach(marker => marker.remove()); return; }
-      const required = stepCount + 1;
-      while (markers.length < required) {
-        const marker = document.createElement("span");
-        marker.className = "story-step-marker";
-        marker.setAttribute("aria-hidden", "true");
-        section.append(marker);
-        markers.push(marker);
-      }
-      markers.slice(required).forEach(marker => marker.remove());
-      markers.slice(0, required).forEach((marker, index) => {
-        marker.style.top = `${index * distance}px`;
-      });
-    };
-    const refreshStoryStepMode = () => {
-      const enabled = matchMedia("(max-width: 820px)").matches
-        && !reduced.matches
-        && Boolean(root.querySelector(".story-step-marker"));
-      document.documentElement.classList.toggle("story-step-scroll", enabled);
-    };
-    signal.addEventListener("abort", () => document.documentElement.classList.remove("story-step-scroll"), {once:true});
     root.querySelectorAll(".story-intro-more").forEach(details=>{
       details.addEventListener("toggle",()=>{
         details.querySelector("summary").textContent=details.open?"Leer menos":"Leer más";
@@ -1295,11 +1273,13 @@
           : scene.flowing
             ? Math.max(1,height-window.innerHeight*.25)
             : height*.65*Math.max(1,scene.images.length-1);
-        syncStoryStepMarkers(scene.section,scene.stepScrolling?scene.images.length:0,stepDistance);
-        const sceneHeight=height+(scene.stepScrolling?stepDistance*scene.images.length:scene.flowing?0:scene.travel);
+        scene.section.querySelectorAll(".story-step-marker").forEach((marker,index)=>{
+          marker.hidden=!scene.stepScrolling;
+          if(scene.stepScrolling) marker.style.top=`${index*stepDistance}px`;
+        });
+        const sceneHeight=height+(scene.stepScrolling?scene.travel:scene.flowing?0:scene.travel);
         scene.section.style.setProperty("--story-scene-height",`${sceneHeight}px`);
       });
-      refreshStoryStepMode();
       // Read document positions only after every scene has its final height.
       scenes.forEach(scene=>{
         scene.start=scene.section.getBoundingClientRect().top+window.scrollY-headerHeight-(scene.flowing?window.innerHeight*.25:0);
@@ -1419,13 +1399,15 @@
           scene.section.classList.toggle("is-flowing", scene.flowing);
           scene.section.classList.toggle("is-step-scrolling", canStep);
           scene.section.style.setProperty("--story-header", `${header}px`);
-          syncStoryStepMarkers(scene.section, canStep ? scene.slides.length : 0, stepDistance);
+          scene.section.querySelectorAll(".story-step-marker").forEach((marker, markerIndex) => {
+            marker.hidden = !canStep;
+            if (canStep) marker.style.top = `${markerIndex * stepDistance}px`;
+          });
           const sceneHeight = heights[index] + (canStep
-            ? stepDistance * scene.slides.length
+            ? scene.travel
             : manual ? 0 : scene.travel);
           scene.section.style.setProperty("--story-scene-height", manual && !canStep ? "auto" : `${sceneHeight}px`);
         });
-        refreshStoryStepMode();
         scheduleStories();
       };
       const cancelStorySelection = () => {
