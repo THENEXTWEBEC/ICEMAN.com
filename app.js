@@ -1416,6 +1416,126 @@
         });
         scheduleStories();
       };
+      const purposeScene = root.querySelector("[data-story-purpose]");
+      const gestureScenes = [
+        ...scenes,
+        ...(purposeScene ? [{
+          section: purposeScene,
+          wrap: purposeScene.querySelector(".purpose-sticky"),
+          slides: [...purposeScene.querySelectorAll(".purpose-photos img")],
+          travel: 0
+        }] : [])
+      ];
+      let stepInputLocked = false;
+      let stepUnlockTimer = 0;
+      let touchGesture = null;
+      const stepState = scene => {
+        const header = root.querySelector(".site-header")?.offsetHeight || 76;
+        const bounds = scene.section.getBoundingClientRect();
+        const travel = scene.travel || Math.max(1, bounds.height - scene.wrap.offsetHeight);
+        const total = Math.max(1, scene.slides.length - 1);
+        const start = bounds.top + window.scrollY - header;
+        const progress = limit((window.scrollY - start) / travel) * total;
+        return {header, start, travel, total, progress};
+      };
+      const activeStepScene = () => gestureScenes.find(scene => {
+        if (!scene.section.classList.contains("is-step-scrolling") || scene.slides.length < 2) return false;
+        const header = root.querySelector(".site-header")?.offsetHeight || 76;
+        const bounds = scene.section.getBoundingClientRect();
+        return bounds.bottom > header + 4 && bounds.top < window.innerHeight - 4;
+      });
+      const targetStep = (scene, direction) => {
+        const state = stepState(scene);
+        const bounds = scene.section.getBoundingClientRect();
+        if (direction > 0 && bounds.top > state.header + 4) return {state, index: 0};
+        const current = direction > 0 ? Math.floor(state.progress + .001) : Math.ceil(state.progress - .001);
+        return {state, index: current + direction};
+      };
+      const canAdvanceStep = (scene, direction) => {
+        const {state, index} = targetStep(scene, direction);
+        return index >= 0 && index <= state.total;
+      };
+      const advanceStep = (scene, direction) => {
+        if (stepInputLocked) return true;
+        const {state, index} = targetStep(scene, direction);
+        if (index < 0 || index > state.total) return false;
+        stepInputLocked = true;
+        cancelStorySelection();
+        window.scrollTo({
+          top: state.start + state.travel * index / state.total,
+          behavior: "smooth"
+        });
+        stepUnlockTimer = window.setTimeout(() => {
+          stepInputLocked = false;
+          stepUnlockTimer = 0;
+        }, 760);
+        return true;
+      };
+      const handleStoryWheel = event => {
+        if (Math.abs(event.deltaY) < 1 || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+        const scene = activeStepScene();
+        if (!scene) {
+          cancelStorySelection();
+          return;
+        }
+        if (stepInputLocked) {
+          event.preventDefault();
+          return;
+        }
+        const direction = event.deltaY > 0 ? 1 : -1;
+        if (advanceStep(scene, direction)) event.preventDefault();
+        else cancelStorySelection();
+      };
+      const handleTouchStart = event => {
+        const touch = event.touches[0];
+        const scene = touch && activeStepScene();
+        touchGesture = scene ? {scene, x: touch.clientX, y: touch.clientY, direction: 0} : null;
+      };
+      const handleTouchMove = event => {
+        if (!touchGesture) return;
+        const touch = event.touches[0];
+        if (!touch) return;
+        const deltaX = touch.clientX - touchGesture.x;
+        const deltaY = touch.clientY - touchGesture.y;
+        if (Math.abs(deltaY) < 18) return;
+        if (Math.abs(deltaX) > Math.abs(deltaY)) {
+          touchGesture = null;
+          return;
+        }
+        const direction = deltaY < 0 ? 1 : -1;
+        if (stepInputLocked || canAdvanceStep(touchGesture.scene, direction)) {
+          touchGesture.direction = direction;
+          event.preventDefault();
+        } else {
+          touchGesture = null;
+        }
+      };
+      const handleTouchEnd = () => {
+        const gesture = touchGesture;
+        touchGesture = null;
+        if (gesture?.direction && !stepInputLocked) advanceStep(gesture.scene, gesture.direction);
+      };
+      const handleStoryKey = event => {
+        if (event.altKey || event.ctrlKey || event.metaKey) return;
+        const direction = ["ArrowDown", "PageDown"].includes(event.key) ? 1
+          : ["ArrowUp", "PageUp"].includes(event.key) ? -1 : 0;
+        if (!direction) {
+          if (["Home", "End"].includes(event.key)) cancelStorySelection();
+          return;
+        }
+        if (event.target?.closest?.("a,button,input,select,textarea,[contenteditable='true']")) return;
+        const scene = activeStepScene();
+        if (!scene) {
+          cancelStorySelection();
+          return;
+        }
+        if (stepInputLocked) {
+          event.preventDefault();
+          return;
+        }
+        if (advanceStep(scene, direction)) event.preventDefault();
+        else cancelStorySelection();
+      };
       scenes.forEach(scene => {
         scene.photos.forEach(photo => photo.addEventListener("load", scheduleStories, {signal}));
         scene.buttons.forEach((button, index) => button.addEventListener("click", () => {
@@ -1428,17 +1548,22 @@
       });
       window.addEventListener("scroll", scheduleStories, {signal, passive: true});
       window.addEventListener("resize", measureStories, {signal, passive: true});
-      window.addEventListener("wheel", cancelStorySelection, {signal, passive: true});
+      window.addEventListener("wheel", handleStoryWheel, {signal, passive: false});
+      window.addEventListener("touchstart", handleTouchStart, {signal, passive: true});
+      window.addEventListener("touchmove", handleTouchMove, {signal, passive: false});
+      window.addEventListener("touchend", handleTouchEnd, {signal, passive: true});
+      window.addEventListener("touchcancel", () => { touchGesture = null; }, {signal, passive: true});
       window.addEventListener("pointerdown", cancelStorySelection, {signal, passive: true});
-      window.addEventListener("keydown", event => {
-        if (["ArrowDown", "ArrowUp", "PageUp", "PageDown", "Home", "End"].includes(event.key)) cancelStorySelection();
-      }, {signal});
+      window.addEventListener("keydown", handleStoryKey, {signal});
       reduced.addEventListener("change", measureStories, {signal});
       const sceneResize = new ResizeObserver(measureStories);
       scenes.forEach(scene => sceneResize.observe(scene.wrap));
       signal.addEventListener("abort", () => {
         sceneResize.disconnect();
         if (storyFrame) cancelAnimationFrame(storyFrame);
+        if (stepUnlockTimer) clearTimeout(stepUnlockTimer);
+        stepInputLocked = false;
+        touchGesture = null;
       }, {once: true});
       measureStories();
     }
