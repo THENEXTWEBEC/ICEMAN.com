@@ -1723,12 +1723,12 @@ body:has(.home-hero-journey) .site-header .brand-official-logo{width:158px;heigh
     height: auto;
   }
 
-  html:has(.brand-story .story-step-marker:not([hidden])) .brand-story [data-story-selector].is-step-scrolling .story-panel-image {
+  .brand-story [data-story-selector] .story-panel-image {
     height: clamp(180px, min(70vw, 32svh), 240px) !important;
     aspect-ratio: auto;
   }
 
-  html:has(.brand-story .story-step-marker:not([hidden])) .brand-story .story-purpose.is-step-scrolling .purpose-photos {
+  .brand-story .story-purpose .purpose-photos {
     height: clamp(180px, min(70vw, 32svh), 240px);
     max-height: none;
     aspect-ratio: auto;
