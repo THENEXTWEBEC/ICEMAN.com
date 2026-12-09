@@ -1201,6 +1201,7 @@
     {
     // One native-scroll timeline for every pinned scene. No wheel/touch interception.
     const storySections=[];
+    const compactStory = matchMedia("(max-width: 820px)");
     const purpose=root.querySelector("[data-story-purpose]");
     const scenes=[...storySections,...(purpose?[purpose]:[])].map(section=>({
       section, wrap:section.querySelector(":scope > .wrap"),
@@ -1260,7 +1261,7 @@
         scene.header=headerHeight;
         scene.section.style.setProperty("--story-header",`${headerHeight}px`);
         scene.section.classList.remove("is-flowing");
-        scene.flowing=reduced.matches || scene.wrap.offsetHeight>window.innerHeight-headerHeight+2;
+        scene.flowing=reduced.matches || compactStory.matches || scene.wrap.offsetHeight>window.innerHeight-headerHeight+2;
         scene.section.classList.toggle("is-flowing",scene.flowing);
         const height=scene.wrap.offsetHeight;
         // Two equal transitions; the first/last photo also stays visible on entry/exit.
@@ -1370,10 +1371,10 @@
         const heights = scenes.map(scene => scene.wrap.offsetHeight);
         scenes.forEach((scene, index) => {
           scene.header = header;
-          const manual = reduced.matches || heights[index] > window.innerHeight - header + 2;
+          const manual = compactStory.matches || reduced.matches || heights[index] > window.innerHeight - header + 2;
           if (manual !== scene.manual) scene.selection = null;
           scene.manual = manual;
-          scene.flowing = manual && !reduced.matches && window.innerHeight > 600;
+          scene.flowing = manual && !reduced.matches;
           scene.caption.setAttribute("aria-live", manual ? "polite" : "off");
           scene.travel = compactStory.matches ? heights[index] * 1.1 : Math.min(340, heights[index] * .63);
           scene.section.classList.toggle("is-flowing", manual);
