@@ -139,3 +139,17 @@ test('mobile photos advance and reverse with scroll while the scene stays pinned
   story.buttons[2].handlers.click();
   assert.equal(story.window.lastScroll.behavior, 'smooth');
 });
+
+test('native gestures enter and leave both timeline boundaries without cancellation or scrollTo', () => {
+  const story = fixture({ width: 390, height: 844 });
+  for (const progress of [0, .5, 1, 1.1, 1, .5, 0, -.1]) {
+    story.scroll(progress);
+    let canceled = false;
+    const event = { deltaY: progress > .5 ? 120 : -120, deltaX: 0, touches: [{clientX:150,clientY:300}], preventDefault() { canceled = true; } };
+    story.window.handlers.wheel(event);
+    story.window.handlers.touchstart(event);
+    story.sync();
+    assert.equal(canceled, false, 'native movement is never canceled');
+    assert.equal(story.window.lastScroll, undefined, 'no programmatic jump at timeline boundaries');
+  }
+});

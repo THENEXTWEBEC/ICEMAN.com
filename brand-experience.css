@@ -1676,7 +1676,7 @@ body:has(.home-hero-journey) .site-header .brand-official-logo{width:158px;heigh
   }
 }
 
-/* Mobile Nosotros: each story is a reversible native scroll-snap stop. */
+/* Mobile Nosotros: pinned transitions follow native scrolling in both directions. */
 .story-step-marker {
   position: absolute;
   left: 0;
@@ -1711,8 +1711,32 @@ body:has(.home-hero-journey) .site-header .brand-official-logo{width:158px;heigh
   .brand-story .story-purpose.is-step-scrolling .purpose-sticky {
     position: sticky;
     top: var(--story-header, 76px);
-    min-height: calc(100svh - var(--story-header, 76px));
+    min-height: 0;
     height: auto;
   }
 
+}
+
+/* Keep scene geometry identical across captions and photo changes. */
+.brand-story .story-selector figcaption { display:grid; }
+.brand-story .story-selector figcaption > p { grid-area:1 / 1; }
+.brand-story .story-selector .story-caption-space {
+  visibility:hidden;
+  pointer-events:none;
+  user-select:none;
+}
+@media (min-width:601px) and (max-width:820px) {
+  .brand-story .story-selector .story-panel-image:has(.story-panel-slide[aria-hidden="false"] img[src*="trust-family-celebration"]) {
+    height:clamp(150px,27svh,280px);
+  }
+}
+
+.story-viewport-size {
+  position:fixed;
+  top:0;
+  left:0;
+  width:0;
+  height:100svh;
+  visibility:hidden;
+  pointer-events:none;
 }

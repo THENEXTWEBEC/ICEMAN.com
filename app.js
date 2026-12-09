@@ -948,7 +948,7 @@
   ];
   const storyStepMarkers = count => Array.from({length:Math.max(0,count)+1},()=>`<span class="story-step-marker" aria-hidden="true"></span>`).join("");
   function storySelector(items, id, title, hint, number) {
-    return `<section class="story-section story-selector" data-story-selector="${id}"><div class="wrap"><div class="story-section-head"><span class="story-number">${number} / SOMOS IceMan</span><h2>${title}</h2><p>${hint}</p></div><div class="story-selector-layout"><div class="story-options" role="group" aria-label="${title}">${items.map((item,i)=>`<button type="button" data-story-option="${i}" aria-pressed="${i===0}" aria-controls="story-panel-${id}"><span>0${i+1}</span>${item.title}<b aria-hidden="true">${iconArrow("up-right")}</b></button>`).join("")}</div><div class="story-panel" id="story-panel-${id}"><div class="story-panel-image">${items.map((item,i)=>`<div class="story-panel-slide${i===0?" is-visible":""}" aria-hidden="${i!==0}"><img src="${editorialImage(item.image)}" alt="${item.alt}" loading="lazy" decoding="async"></div>`).join("")}</div><figcaption><p aria-live="polite">${items[0].text}</p></figcaption></div></div></div>${storyStepMarkers(items.length-1)}</section>`;
+    return `<section class="story-section story-selector" data-story-selector="${id}"><div class="wrap"><div class="story-section-head"><span class="story-number">${number} / SOMOS IceMan</span><h2>${title}</h2><p>${hint}</p></div><div class="story-selector-layout"><div class="story-options" role="group" aria-label="${title}">${items.map((item,i)=>`<button type="button" data-story-option="${i}" aria-pressed="${i===0}" aria-controls="story-panel-${id}"><span>0${i+1}</span>${item.title}<b aria-hidden="true">${iconArrow("up-right")}</b></button>`).join("")}</div><div class="story-panel" id="story-panel-${id}"><div class="story-panel-image">${items.map((item,i)=>`<div class="story-panel-slide${i===0?" is-visible":""}" aria-hidden="${i!==0}"><img src="${editorialImage(item.image)}" alt="${item.alt}" loading="lazy" decoding="async"></div>`).join("")}</div><figcaption><p aria-live="polite">${items[0].text}</p>${items.map(item=>`<p class="story-caption-space" aria-hidden="true">${item.text}</p>`).join("")}</figcaption></div></div></div><span class="story-viewport-size" aria-hidden="true"></span>${storyStepMarkers(items.length-1)}</section>`;
   }
   function aboutPage(path) {
     const words = "Hacerlo fácil no significa hacerlo siempre igual.".split(" ");
@@ -1382,13 +1382,16 @@
         const header = root.querySelector(".site-header")?.offsetHeight || 76;
         const heights = scenes.map(scene => scene.wrap.offsetHeight);
         scenes.forEach((scene, index) => {
-          const stepDistance = Math.max(260, window.innerHeight * .5);
-          const available = window.innerHeight - header;
-          const canStep = compactStory.matches && !reduced.matches
-            && scene.slides.length > 1 && heights[index] <= available + 2;
+          // svh stays stable while Safari expands or hides its browser bars.
+          const viewport = scene.section.querySelector(".story-viewport-size")?.offsetHeight || window.innerHeight;
+          const stepDistance = Math.max(260, viewport * .5);
+          const available = viewport - header;
+          const canStep = compactStory.matches && !reduced.matches && scene.slides.length > 1;
           const manual = reduced.matches || (!canStep && heights[index] > available + 2);
           if (manual !== scene.manual) scene.selection = null;
-          scene.header = header;
+          // Taller compositions enter naturally before pinning at their bottom.
+          // Keep the photos at their approved dimensions on short phones too.
+          scene.header = canStep ? Math.min(header, viewport - heights[index] - 12) : header;
           scene.manual = manual;
           scene.stepScrolling = canStep;
           scene.flowing = manual && !reduced.matches;
@@ -1398,7 +1401,7 @@
             : compactStory.matches ? heights[index] * 1.1 : Math.min(340, heights[index] * .63);
           scene.section.classList.toggle("is-flowing", manual);
           scene.section.classList.toggle("is-step-scrolling", canStep);
-          scene.section.style.setProperty("--story-header", `${header}px`);
+          scene.section.style.setProperty("--story-header", `${scene.header}px`);
           scene.section.querySelectorAll(".story-step-marker").forEach((marker, markerIndex) => {
             marker.hidden = !canStep;
             if (canStep) marker.style.top = `${markerIndex * stepDistance}px`;
@@ -1416,135 +1419,8 @@
         });
         scheduleStories();
       };
-      const purposeScene = root.querySelector("[data-story-purpose]");
-      const purposeWrap = purposeScene?.querySelector?.(".purpose-sticky");
-      const purposeSlides = purposeScene?.querySelectorAll?.(".purpose-photos img");
-      const gestureScenes = [
-        ...scenes,
-        ...(purposeWrap && purposeSlides ? [{
-          section: purposeScene,
-          wrap: purposeWrap,
-          slides: [...purposeSlides],
-          travel: 0
-        }] : [])
-      ];
-      let stepInputLocked = false;
-      let stepUnlockTimer = 0;
-      let touchGesture = null;
-      const stepState = scene => {
-        const header = root.querySelector(".site-header")?.offsetHeight || 76;
-        const bounds = scene.section.getBoundingClientRect();
-        const travel = scene.travel || Math.max(1, bounds.height - scene.wrap.offsetHeight);
-        const total = Math.max(1, scene.slides.length - 1);
-        const start = bounds.top + window.scrollY - header;
-        const progress = limit((window.scrollY - start) / travel) * total;
-        return {header, start, travel, total, progress};
-      };
-      const hasStepClass = scene => scene.section.classList?.contains
-        ? scene.section.classList.contains("is-step-scrolling")
-        : Boolean(scene.section.classList?.has?.("is-step-scrolling"));
-      const activeStepScene = () => gestureScenes.find(scene => {
-        if (!hasStepClass(scene) || scene.slides.length < 2) return false;
-        const header = root.querySelector(".site-header")?.offsetHeight || 76;
-        const bounds = scene.section.getBoundingClientRect();
-        return bounds.bottom > header + 4 && bounds.top < window.innerHeight - 4;
-      });
-      const targetStep = (scene, direction) => {
-        const state = stepState(scene);
-        const bounds = scene.section.getBoundingClientRect();
-        if (direction > 0 && bounds.top > state.header + 4) return {state, index: 0};
-        const current = direction > 0 ? Math.floor(state.progress + .001) : Math.ceil(state.progress - .001);
-        return {state, index: current + direction};
-      };
-      const canAdvanceStep = (scene, direction) => {
-        const {state, index} = targetStep(scene, direction);
-        return index >= 0 && index <= state.total;
-      };
-      const advanceStep = (scene, direction) => {
-        if (stepInputLocked) return true;
-        const {state, index} = targetStep(scene, direction);
-        if (index < 0 || index > state.total) return false;
-        stepInputLocked = true;
-        cancelStorySelection();
-        window.scrollTo({
-          top: state.start + state.travel * index / state.total,
-          behavior: "smooth"
-        });
-        stepUnlockTimer = window.setTimeout(() => {
-          stepInputLocked = false;
-          stepUnlockTimer = 0;
-        }, 760);
-        return true;
-      };
-      const handleStoryWheel = event => {
-        if (!event) {
-          cancelStorySelection();
-          return;
-        }
-        if (Math.abs(event.deltaY) < 1 || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
-        const scene = activeStepScene();
-        if (!scene) {
-          cancelStorySelection();
-          return;
-        }
-        if (stepInputLocked) {
-          event.preventDefault();
-          return;
-        }
-        const direction = event.deltaY > 0 ? 1 : -1;
-        if (advanceStep(scene, direction)) event.preventDefault();
-        else cancelStorySelection();
-      };
-      const handleTouchStart = event => {
-        const touch = event.touches[0];
-        const scene = touch && activeStepScene();
-        touchGesture = scene ? {scene, x: touch.clientX, y: touch.clientY, direction: 0} : null;
-      };
-      const handleTouchMove = event => {
-        if (!touchGesture) return;
-        const touch = event.touches[0];
-        if (!touch) return;
-        const deltaX = touch.clientX - touchGesture.x;
-        const deltaY = touch.clientY - touchGesture.y;
-        if (Math.abs(deltaY) < 18) return;
-        if (Math.abs(deltaX) > Math.abs(deltaY)) {
-          touchGesture = null;
-          return;
-        }
-        const direction = deltaY < 0 ? 1 : -1;
-        if (stepInputLocked || canAdvanceStep(touchGesture.scene, direction)) {
-          touchGesture.direction = direction;
-          event.preventDefault();
-        } else {
-          touchGesture = null;
-        }
-      };
-      const handleTouchEnd = () => {
-        const gesture = touchGesture;
-        touchGesture = null;
-        if (gesture?.direction && !stepInputLocked) advanceStep(gesture.scene, gesture.direction);
-      };
-      const handleStoryKey = event => {
-        if (event.altKey || event.ctrlKey || event.metaKey) return;
-        const direction = ["ArrowDown", "PageDown"].includes(event.key) ? 1
-          : ["ArrowUp", "PageUp"].includes(event.key) ? -1 : 0;
-        if (!direction) {
-          if (["Home", "End"].includes(event.key)) cancelStorySelection();
-          return;
-        }
-        if (event.target?.closest?.("a,button,input,select,textarea,[contenteditable='true']")) return;
-        const scene = activeStepScene();
-        if (!scene) {
-          cancelStorySelection();
-          return;
-        }
-        if (stepInputLocked) {
-          event.preventDefault();
-          return;
-        }
-        if (advanceStep(scene, direction)) event.preventDefault();
-        else cancelStorySelection();
-      };
+      // The browser owns touch momentum and direction changes, including the
+      // last frame's handoff to the closing section. Never cancel native input.
       scenes.forEach(scene => {
         scene.photos.forEach(photo => photo.addEventListener("load", scheduleStories, {signal}));
         scene.buttons.forEach((button, index) => button.addEventListener("click", () => {
@@ -1557,22 +1433,16 @@
       });
       window.addEventListener("scroll", scheduleStories, {signal, passive: true});
       window.addEventListener("resize", measureStories, {signal, passive: true});
-      window.addEventListener("wheel", handleStoryWheel, {signal, passive: false});
-      window.addEventListener("touchstart", handleTouchStart, {signal, passive: true});
-      window.addEventListener("touchmove", handleTouchMove, {signal, passive: false});
-      window.addEventListener("touchend", handleTouchEnd, {signal, passive: true});
-      window.addEventListener("touchcancel", () => { touchGesture = null; }, {signal, passive: true});
+      window.addEventListener("wheel", cancelStorySelection, {signal, passive: true});
+      window.addEventListener("touchstart", cancelStorySelection, {signal, passive: true});
       window.addEventListener("pointerdown", cancelStorySelection, {signal, passive: true});
-      window.addEventListener("keydown", handleStoryKey, {signal});
+      window.addEventListener("keydown", cancelStorySelection, {signal});
       reduced.addEventListener("change", measureStories, {signal});
       const sceneResize = new ResizeObserver(measureStories);
       scenes.forEach(scene => sceneResize.observe(scene.wrap));
       signal.addEventListener("abort", () => {
         sceneResize.disconnect();
         if (storyFrame) cancelAnimationFrame(storyFrame);
-        if (stepUnlockTimer) clearTimeout(stepUnlockTimer);
-        stepInputLocked = false;
-        touchGesture = null;
       }, {once: true});
       measureStories();
     }
