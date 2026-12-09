@@ -989,6 +989,29 @@
   function setupExperience() {
     const controller = new AbortController(), signal = controller.signal;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const syncStoryStepMarkers = (section, stepCount, distance) => {
+      const markers = [...section.querySelectorAll(":scope > .story-step-marker")];
+      if (!stepCount) { markers.forEach(marker => marker.remove()); return; }
+      const required = stepCount + 1;
+      while (markers.length < required) {
+        const marker = document.createElement("span");
+        marker.className = "story-step-marker";
+        marker.setAttribute("aria-hidden", "true");
+        section.append(marker);
+        markers.push(marker);
+      }
+      markers.slice(required).forEach(marker => marker.remove());
+      markers.slice(0, required).forEach((marker, index) => {
+        marker.style.top = `${index * distance}px`;
+      });
+    };
+    const refreshStoryStepMode = () => {
+      const enabled = matchMedia("(max-width: 820px)").matches
+        && !reduced.matches
+        && Boolean(root.querySelector(".story-step-marker"));
+      document.documentElement.classList.toggle("story-step-scroll", enabled);
+    };
+    signal.addEventListener("abort", () => document.documentElement.classList.remove("story-step-scroll"), {once:true});
     root.querySelectorAll(".story-intro-more").forEach(details=>{
       details.addEventListener("toggle",()=>{
         details.querySelector("summary").textContent=details.open?"Leer menos":"Leer más";
@@ -1208,7 +1231,7 @@
       images:[...section.querySelectorAll(".story-panel-image img,.purpose-photos img")],
       buttons:[...section.querySelectorAll("[data-story-option]")],
       items:section.dataset.storySelector==="concepts"?storyConcepts:storyValues,
-      active:0, travel:0, start:0, flowing:false
+      active:0, travel:0, start:0, flowing:false, stepScrolling:false
     }));
     let storyFrame=0;
     const clampStory=value=>Math.max(0,Math.min(1,value));
@@ -1258,16 +1281,25 @@
     const measureScrollStories=()=>{
       const headerHeight=root.querySelector(".site-header")?.offsetHeight||76;
       scenes.forEach(scene=>{
+        const height=scene.wrap.offsetHeight;
+        const available=window.innerHeight-headerHeight;
+        const stepDistance=Math.max(260,window.innerHeight*.78);
         scene.header=headerHeight;
         scene.section.style.setProperty("--story-header",`${headerHeight}px`);
-        scene.section.classList.remove("is-flowing");
-        scene.flowing=reduced.matches || compactStory.matches || scene.wrap.offsetHeight>window.innerHeight-headerHeight+2;
+        scene.stepScrolling=compactStory.matches && !reduced.matches && scene.images.length>1 && height<=available+2;
+        scene.flowing=reduced.matches || (!scene.stepScrolling && (compactStory.matches || height>available+2));
         scene.section.classList.toggle("is-flowing",scene.flowing);
-        const height=scene.wrap.offsetHeight;
-        // Two equal transitions; the first/last photo also stays visible on entry/exit.
-        scene.travel=scene.flowing?Math.max(1,height-window.innerHeight*.25):height*.65*Math.max(1,scene.images.length-1);
-        scene.section.style.setProperty("--story-scene-height",`${height+(scene.flowing?0:scene.travel)}px`);
+        scene.section.classList.toggle("is-step-scrolling",scene.stepScrolling);
+        scene.travel=scene.stepScrolling
+          ? stepDistance*Math.max(1,scene.images.length-1)
+          : scene.flowing
+            ? Math.max(1,height-window.innerHeight*.25)
+            : height*.65*Math.max(1,scene.images.length-1);
+        syncStoryStepMarkers(scene.section,scene.stepScrolling?scene.images.length:0,stepDistance);
+        const sceneHeight=height+(scene.stepScrolling?stepDistance*scene.images.length:scene.flowing?0:scene.travel);
+        scene.section.style.setProperty("--story-scene-height",`${sceneHeight}px`);
       });
+      refreshStoryStepMode();
       // Read document positions only after every scene has its final height.
       scenes.forEach(scene=>{
         scene.start=scene.section.getBoundingClientRect().top+window.scrollY-headerHeight-(scene.flowing?window.innerHeight*.25:0);
@@ -1303,7 +1335,7 @@
         buttons: [...section.querySelectorAll("[data-story-option]")],
         caption: section.querySelector("figcaption p"),
         items: section.dataset.storySelector === "concepts" ? storyConcepts : storyValues,
-        active: 0, selection: null, travel: 0, flowing: false
+        active: 0, selection: null, travel: 0, flowing: false, stepScrolling: false
       };
     });
     if (scenes.length) {
@@ -1370,17 +1402,30 @@
         const header = root.querySelector(".site-header")?.offsetHeight || 76;
         const heights = scenes.map(scene => scene.wrap.offsetHeight);
         scenes.forEach((scene, index) => {
-          scene.header = header;
-          const manual = compactStory.matches || reduced.matches || heights[index] > window.innerHeight - header + 2;
+          const stepDistance = Math.max(260, window.innerHeight * .78);
+          const available = window.innerHeight - header;
+          const canStep = compactStory.matches && !reduced.matches
+            && scene.slides.length > 1 && heights[index] <= available + 2;
+          const manual = reduced.matches || (!canStep && heights[index] > available + 2);
           if (manual !== scene.manual) scene.selection = null;
+          scene.header = header;
           scene.manual = manual;
+          scene.stepScrolling = canStep;
           scene.flowing = manual && !reduced.matches;
-          scene.caption.setAttribute("aria-live", manual ? "polite" : "off");
-          scene.travel = compactStory.matches ? heights[index] * 1.1 : Math.min(340, heights[index] * .63);
-          scene.section.classList.toggle("is-flowing", manual);
+          scene.caption.setAttribute("aria-live", manual || canStep ? "polite" : "off");
+          scene.travel = canStep
+            ? stepDistance * Math.max(1, scene.slides.length - 1)
+            : compactStory.matches ? heights[index] * 1.1 : Math.min(340, heights[index] * .63);
+          scene.section.classList.toggle("is-flowing", scene.flowing);
+          scene.section.classList.toggle("is-step-scrolling", canStep);
           scene.section.style.setProperty("--story-header", `${header}px`);
-          scene.section.style.setProperty("--story-scene-height", manual ? "auto" : `${heights[index] + scene.travel}px`);
+          syncStoryStepMarkers(scene.section, canStep ? scene.slides.length : 0, stepDistance);
+          const sceneHeight = heights[index] + (canStep
+            ? stepDistance * scene.slides.length
+            : manual ? 0 : scene.travel);
+          scene.section.style.setProperty("--story-scene-height", manual && !canStep ? "auto" : `${sceneHeight}px`);
         });
+        refreshStoryStepMode();
         scheduleStories();
       };
       const cancelStorySelection = () => {
