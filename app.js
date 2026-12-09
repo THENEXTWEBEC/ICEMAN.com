@@ -1261,12 +1261,12 @@
       scenes.forEach(scene=>{
         const height=scene.wrap.offsetHeight;
         const available=window.innerHeight-headerHeight;
-        const stepDistance=Math.max(260,window.innerHeight*.78);
+        const stepDistance=Math.max(260,window.innerHeight*.5);
         scene.header=headerHeight;
         scene.section.style.setProperty("--story-header",`${headerHeight}px`);
         scene.stepScrolling=compactStory.matches && !reduced.matches && scene.images.length>1 && height<=available+2;
         scene.flowing=reduced.matches || (!scene.stepScrolling && (compactStory.matches || height>available+2));
-        scene.section.classList.toggle("is-flowing",scene.flowing);
+        scene.section.classList.toggle("is-flowing",scene.flowing || reduced.matches);
         scene.section.classList.toggle("is-step-scrolling",scene.stepScrolling);
         scene.travel=scene.stepScrolling
           ? stepDistance*Math.max(1,scene.images.length-1)
@@ -1361,7 +1361,7 @@
             }
             return;
           }
-          if ((scene.manual && !scene.flowing) || bounds[index].bottom < 0 || bounds[index].top > window.innerHeight) return;
+          if ((scene.manual && !scene.flowing) || (!scene.stepScrolling && (bounds[index].bottom < 0 || bounds[index].top > window.innerHeight))) return;
           let progress;
           if (scene.flowing) {
             const panel = scene.section.querySelector('.story-panel-image');
@@ -1382,7 +1382,7 @@
         const header = root.querySelector(".site-header")?.offsetHeight || 76;
         const heights = scenes.map(scene => scene.wrap.offsetHeight);
         scenes.forEach((scene, index) => {
-          const stepDistance = Math.max(260, window.innerHeight * .78);
+          const stepDistance = Math.max(260, window.innerHeight * .5);
           const available = window.innerHeight - header;
           const canStep = compactStory.matches && !reduced.matches
             && scene.slides.length > 1 && heights[index] <= available + 2;
@@ -1396,7 +1396,7 @@
           scene.travel = canStep
             ? stepDistance * Math.max(1, scene.slides.length - 1)
             : compactStory.matches ? heights[index] * 1.1 : Math.min(340, heights[index] * .63);
-          scene.section.classList.toggle("is-flowing", scene.flowing);
+          scene.section.classList.toggle("is-flowing", manual);
           scene.section.classList.toggle("is-step-scrolling", canStep);
           scene.section.style.setProperty("--story-header", `${header}px`);
           scene.section.querySelectorAll(".story-step-marker").forEach((marker, markerIndex) => {
