@@ -1448,7 +1448,12 @@
           // Outside the timeline, only capture input heading into the scene.
           if (direction > 0 && y >= state.end - 2) continue;
           if (direction < 0 && y <= state.start + 2) continue;
-          const position = (y - state.start) / state.distance;
+          // Desktop values: entering the sticky scene must advance immediately,
+          // rather than spend a gesture aligning the already visible first/last value.
+          const rawPosition = (y - state.start) / state.distance;
+          const position = !compactStory.matches && scene.section.dataset.storySelector === "values"
+            ? Math.max(0, Math.min(state.total, rawPosition))
+            : rawPosition;
           const index = direction > 0
             ? Math.min(state.total, Math.floor(position + .02) + 1)
             : Math.max(0, Math.ceil(position - .02) - 1);
