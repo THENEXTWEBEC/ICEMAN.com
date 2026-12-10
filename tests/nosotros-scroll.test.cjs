@@ -36,27 +36,37 @@ function fixture({ width = 1440, height = 850, reducedMotion = false } = {}) {
     })
   };
   section.classList.toggle = (name, value) => value ? section.classList.add(name) : section.classList.delete(name);
-  const window = { ...element(), scrollY: 0, innerHeight: height, scrollTo(options) { this.lastScroll = options; } };
+  const window = { ...element(), scrollY: 0, innerHeight: height, scrollTo(options) { this.lastScroll = options; if (options.behavior === 'instant') { this.scrollY = options.top; this.handlers.scroll?.(); } } };
   const preference = { matches: reducedMotion, addEventListener() {} };
   const root = { querySelector: () => ({ offsetHeight: 76 }), querySelectorAll: () => [section] };
-  let scheduled;
+  let id = 0, now = 0;
+  const frames = new Map(), timers = new Map();
   const sync = () => {
-    const next = scheduled;
-    scheduled = null;
-    next?.();
+    const pending = [...frames.values()];
+    frames.clear();
+    pending.forEach(callback => callback(now));
+  };
+  const advance = (duration = 600) => {
+    for (let elapsed = 0; elapsed < duration; elapsed += 20) {
+      now += 20;
+      for (const [key, timer] of timers) if (timer.at <= now) { timers.delete(key); timer.callback(); }
+      sync();
+    }
   };
   vm.runInNewContext(timeline, {
     window, root, reduced: preference,
     storyConcepts: ['First description', 'Second description', 'Third description'].map(text => ({ text })),
     signal: new AbortController().signal,
     matchMedia: () => ({ matches: width <= 820 }),
-    requestAnimationFrame(callback) { scheduled = callback; return 1; },
-    cancelAnimationFrame() {},
+    requestAnimationFrame(callback) { frames.set(++id, callback); return id; },
+    cancelAnimationFrame(key) { frames.delete(key); },
+    setTimeout(callback, delay) { timers.set(++id, {callback, at: now + delay}); return id; },
+    clearTimeout(key) { timers.delete(key); },
     ResizeObserver: class { observe() {} disconnect() {} }
   });
   sync();
   return {
-    section, window, buttons, caption, photos, slides, sync,
+    section, window, buttons, caption, photos, slides, sync, advance,
     scroll(progress) {
       const travel = parseFloat(section.style['--story-scene-height']) - wrap.offsetHeight;
       window.scrollY = section.offset - 76 + progress * travel;
@@ -108,15 +118,15 @@ test('desktop controls move to the matching point using the current section boun
   story.section.offset = 1820;
   story.buttons[2].handlers.click();
   assert.equal(story.caption.textContent, 'Third description');
-  assert.ok(Math.abs(story.window.lastScroll.top - (1820 - 76 + 520 * .63)) < .001);
+  assert.ok(Math.abs(story.window.lastScroll.top - (1820 - 76 + 850)) < .001);
   assert.equal(story.window.lastScroll.behavior, 'smooth');
-  story.window.handlers.wheel();
+  story.window.handlers.pointerdown();
   story.scroll(.5);
   assert.equal(story.caption.textContent, 'Second description');
 });
 
-test('short and reduced-motion layouts switch images without moving the page', () => {
-  for (const options of [{ height: 500 }, { reducedMotion: true }]) {
+test('reduced-motion layouts switch images without moving the page', () => {
+  for (const options of [{ reducedMotion: true }]) {
     const story = fixture(options);
     assert.equal(story.section.classList.has('is-flowing'), true);
     story.buttons[2].handlers.click();
@@ -140,16 +150,71 @@ test('mobile photos advance and reverse with scroll while the scene stays pinned
   assert.equal(story.window.lastScroll.behavior, 'smooth');
 });
 
-test('native gestures enter and leave both timeline boundaries without cancellation or scrollTo', () => {
-  const story = fixture({ width: 390, height: 844 });
-  for (const progress of [0, .5, 1, 1.1, 1, .5, 0, -.1]) {
-    story.scroll(progress);
-    let canceled = false;
-    const event = { deltaY: progress > .5 ? 120 : -120, deltaX: 0, touches: [{clientX:150,clientY:300}], preventDefault() { canceled = true; } };
-    story.window.handlers.wheel(event);
-    story.window.handlers.touchstart(event);
-    story.sync();
-    assert.equal(canceled, false, 'native movement is never canceled');
-    assert.equal(story.window.lastScroll, undefined, 'no programmatic jump at timeline boundaries');
+function wheel(story, deltaY = 120, extra = {}) {
+  let canceled = false;
+  story.window.handlers.wheel({deltaY, deltaX: 0, preventDefault() { canceled = true; }, ...extra});
+  return canceled;
+}
+
+test('one wheel burst stops at the next word, then fresh gestures advance and reverse', () => {
+  for (const width of [390, 1440]) {
+    const story = fixture({width});
+    story.scroll(0);
+    assert.equal(wheel(story), true);
+    story.advance(300);
+    assert.equal(wheel(story, 3000), true);
+    story.advance();
+    assert.equal(story.caption.textContent, 'Second description');
+    assert.equal(wheel(story), true);
+    story.advance();
+    assert.equal(story.caption.textContent, 'Third description');
+    assert.equal(wheel(story, -120), true);
+    story.advance();
+    assert.equal(story.caption.textContent, 'Second description');
   }
+});
+
+test('first and last word release outgoing gestures and allow reverse entry', () => {
+  const story = fixture({width:390});
+  story.scroll(0);
+  assert.equal(wheel(story, -120), false);
+  story.scroll(1);
+  assert.equal(wheel(story, 120), false);
+  story.scroll(1.1);
+  assert.equal(wheel(story, -120), true);
+  story.advance();
+  assert.equal(story.caption.textContent, 'Third description');
+  story.scroll(-.1);
+  assert.equal(wheel(story), true);
+  story.advance();
+  assert.equal(story.caption.textContent, 'First description');
+});
+
+test('one touch swipe advances once; taps, cancellation, pinch and horizontal gestures do not', () => {
+  const story = fixture({width:390});
+  const touch = (x,y) => ({touches:[{clientX:x,clientY:y}],preventDefault(){}});
+  story.scroll(0);
+  story.window.handlers.touchstart(touch(150,500));
+  for (const y of [490,450,350,200]) story.window.handlers.touchmove(touch(150,y));
+  story.window.handlers.touchend();
+  story.advance();
+  assert.equal(story.caption.textContent, 'Second description');
+  story.window.handlers.touchstart(touch(150,500));
+  story.window.handlers.touchend();
+  story.advance();
+  assert.equal(story.caption.textContent, 'Second description');
+  story.window.handlers.touchstart(touch(150,500));
+  story.window.handlers.touchmove(touch(300,495));
+  story.window.handlers.touchend();
+  story.advance();
+  assert.equal(story.caption.textContent, 'Second description');
+  story.window.handlers.touchstart(touch(150,500));
+  story.window.handlers.touchmove(touch(150,400));
+  story.window.handlers.touchcancel();
+  story.window.handlers.touchend();
+  story.advance();
+  assert.equal(story.caption.textContent, 'Second description');
+  story.window.handlers.touchstart({touches:[{},{}]});
+  story.window.handlers.touchend();
+  assert.equal(wheel(story,120,{ctrlKey:true}),false);
 });

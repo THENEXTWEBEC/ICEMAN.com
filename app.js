@@ -1386,12 +1386,12 @@
           const viewport = scene.section.querySelector(".story-viewport-size")?.offsetHeight || window.innerHeight;
           const stepDistance = Math.max(260, viewport * .5);
           const available = viewport - header;
-          const canStep = compactStory.matches && !reduced.matches && scene.slides.length > 1;
+          const canStep = !reduced.matches && scene.slides.length > 1;
           const manual = reduced.matches || (!canStep && heights[index] > available + 2);
           if (manual !== scene.manual) scene.selection = null;
           // Taller compositions enter naturally before pinning at their bottom.
           // Keep the photos at their approved dimensions on short phones too.
-          scene.header = canStep ? Math.min(header, viewport - heights[index] - 12) : header;
+          scene.header = canStep && compactStory.matches ? Math.min(header, viewport - heights[index] - 12) : header;
           scene.manual = manual;
           scene.stepScrolling = canStep;
           scene.flowing = manual && !reduced.matches;
@@ -1419,11 +1419,111 @@
         });
         scheduleStories();
       };
-      // The browser owns touch momentum and direction changes, including the
-      // last frame's handoff to the closing section. Never cancel native input.
+      // One gesture advances one word; the first/last word releases the page.
+      // Keep the existing image layout and use its measured sticky bounds.
+      let stepAnimation = 0;
+      let wheelIdle = 0;
+      let wheelCaptured = false;
+      let touchGesture = null;
+      const stopStepAnimation = () => {
+        if (stepAnimation) cancelAnimationFrame(stepAnimation);
+        stepAnimation = 0;
+      };
+      const stepState = scene => {
+        const start = scene.section.getBoundingClientRect().top + window.scrollY - scene.header;
+        const total = scene.slides.length - 1;
+        return {start, end: start + scene.travel, total, distance: scene.travel / total};
+      };
+      const stepTarget = direction => {
+        if (reduced.matches) return null;
+        const y = window.scrollY;
+        const approach = Math.min(240, window.innerHeight * .3);
+        for (const scene of scenes) {
+          if (!scene.stepScrolling) continue;
+          const state = stepState(scene);
+          if (y < state.start - approach || y > state.end + approach) continue;
+          // Outside the timeline, only capture input heading into the scene.
+          if (direction > 0 && y >= state.end - 2) continue;
+          if (direction < 0 && y <= state.start + 2) continue;
+          const position = (y - state.start) / state.distance;
+          const index = direction > 0
+            ? Math.min(state.total, Math.floor(position + .02) + 1)
+            : Math.max(0, Math.ceil(position - .02) - 1);
+          return {scene, index: Math.max(0, Math.min(state.total, index))};
+        }
+        return null;
+      };
+      const advanceStep = target => {
+        stopStepAnimation();
+        cancelStorySelection();
+        const from = window.scrollY;
+        let started;
+        const animate = time => {
+          if (signal.aborted) return;
+          if (started === undefined) started = time;
+          const progress = limit((time - started) / 420);
+          const ease = progress * progress * (3 - 2 * progress);
+          const state = stepState(target.scene);
+          const to = state.start + target.index * state.distance;
+          window.scrollTo({top: from + (to - from) * ease, behavior: "instant"});
+          scheduleStories();
+          stepAnimation = progress < 1 ? requestAnimationFrame(animate) : 0;
+        };
+        stepAnimation = requestAnimationFrame(animate);
+      };
+      const skipStepInput = event => event.ctrlKey || event.metaKey || event.altKey
+        || event.target?.closest?.("input,textarea,select,[contenteditable='true'],[role='dialog'],.mobile-menu");
+      const handleStoryWheel = event => {
+        if (skipStepInput(event) || Math.abs(event.deltaY) < 1 || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+        const target = stepTarget(event.deltaY > 0 ? 1 : -1);
+        if (!wheelCaptured && !stepAnimation && !target) { cancelStorySelection(); return; }
+        event.preventDefault();
+        if (!wheelCaptured && !stepAnimation) advanceStep(target);
+        wheelCaptured = true;
+        clearTimeout(wheelIdle);
+        // Momentum from the same trackpad gesture cannot skip the next word.
+        wheelIdle = setTimeout(() => { wheelCaptured = false; wheelIdle = 0; }, 180);
+      };
+      const handleStoryTouchStart = event => {
+        touchGesture = null;
+        if (skipStepInput(event) || event.touches.length !== 1) return;
+        const touch = event.touches[0];
+        touchGesture = {x: touch.clientX, y: touch.clientY, target: null, captured: false};
+        cancelStorySelection();
+      };
+      const handleStoryTouchMove = event => {
+        if (!touchGesture || event.touches.length !== 1) { touchGesture = null; return; }
+        const touch = event.touches[0];
+        const dx = touch.clientX - touchGesture.x;
+        const dy = touchGesture.y - touch.clientY;
+        if (!touchGesture.captured && Math.abs(dx) > Math.abs(dy)) { touchGesture = null; return; }
+        const target = stepTarget(dy > 0 ? 1 : -1);
+        if (!touchGesture.captured && !stepAnimation && !target) { touchGesture = null; return; }
+        // Cancel the first vertical movement before Safari begins native momentum.
+        event.preventDefault();
+        touchGesture.captured = true;
+        touchGesture.target = Math.abs(dy) >= 28 && !stepAnimation ? target : null;
+      };
+      const handleStoryTouchEnd = () => {
+        const target = touchGesture?.target;
+        touchGesture = null;
+        if (target && !stepAnimation) advanceStep(target);
+      };
+      const handleStoryKey = event => {
+        if (skipStepInput(event) || event.target?.closest?.("a,button")) return;
+        const direction = ["ArrowDown", "PageDown"].includes(event.key) ? 1
+          : ["ArrowUp", "PageUp"].includes(event.key) ? -1
+          : event.key === " " ? (event.shiftKey ? -1 : 1) : 0;
+        if (!direction) { stopStepAnimation(); cancelStorySelection(); return; }
+        const target = stepTarget(direction);
+        if (!stepAnimation && !target) { cancelStorySelection(); return; }
+        event.preventDefault();
+        if (!stepAnimation && !event.repeat) advanceStep(target);
+      };
       scenes.forEach(scene => {
         scene.photos.forEach(photo => photo.addEventListener("load", scheduleStories, {signal}));
         scene.buttons.forEach((button, index) => button.addEventListener("click", () => {
+          stopStepAnimation();
           scene.selection = index;
           renderStory(scene, index);
           if (scene.manual) return;
@@ -1433,15 +1533,20 @@
       });
       window.addEventListener("scroll", scheduleStories, {signal, passive: true});
       window.addEventListener("resize", measureStories, {signal, passive: true});
-      window.addEventListener("wheel", cancelStorySelection, {signal, passive: true});
-      window.addEventListener("touchstart", cancelStorySelection, {signal, passive: true});
-      window.addEventListener("pointerdown", cancelStorySelection, {signal, passive: true});
-      window.addEventListener("keydown", cancelStorySelection, {signal});
+      window.addEventListener("wheel", handleStoryWheel, {signal, passive: false});
+      window.addEventListener("touchstart", handleStoryTouchStart, {signal, passive: true});
+      window.addEventListener("touchmove", handleStoryTouchMove, {signal, passive: false});
+      window.addEventListener("touchend", handleStoryTouchEnd, {signal, passive: true});
+      window.addEventListener("touchcancel", () => { touchGesture = null; }, {signal, passive: true});
+      window.addEventListener("pointerdown", () => { stopStepAnimation(); cancelStorySelection(); }, {signal, passive: true});
+      window.addEventListener("keydown", handleStoryKey, {signal});
       reduced.addEventListener("change", measureStories, {signal});
       const sceneResize = new ResizeObserver(measureStories);
       scenes.forEach(scene => sceneResize.observe(scene.wrap));
       signal.addEventListener("abort", () => {
         sceneResize.disconnect();
+        stopStepAnimation();
+        clearTimeout(wheelIdle);
         if (storyFrame) cancelAnimationFrame(storyFrame);
       }, {once: true});
       measureStories();

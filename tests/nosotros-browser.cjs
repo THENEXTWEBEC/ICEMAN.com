@@ -77,14 +77,30 @@ const http = require('node:http');
        await page.waitForTimeout(24);
       }
       await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-      await page.waitForTimeout(110);
+      await page.waitForTimeout(560);
       await tick();
      };
-     // Start on Confianza, leave it, reverse immediately, then return to footer.
+     for (const id of ['concepts','values']) {
+      await page.evaluate(id=>{
+       const s=document.querySelector(`[data-story-selector="${id}"]`);
+       scrollTo({top:s.getBoundingClientRect().top+scrollY-parseFloat(s.style.getPropertyValue('--story-header')),behavior:'instant'});
+      },id);
+      await tick();
+      for(const [direction,expected] of [[1,1],[1,2],[-1,1],[-1,0]]) {
+       await swipe(direction,220);
+       const state=await page.locator(`[data-story-selector="${id}"]`).evaluate(s=>({
+        active:Number(s.querySelector('[aria-pressed="true"]').dataset.storyOption),
+        pinned:s.firstElementChild.getBoundingClientRect().top,
+        header:parseFloat(s.style.getPropertyValue('--story-header'))
+       }));
+       assert.equal(state.active,expected,`one swipe = one word ${id} ${width} ${direction}`);
+       assert.ok(Math.abs(state.pinned-state.header)<2,`screen stays pinned ${id} ${width}`);
+      }
+     }
+     // Outgoing boundary gestures stay native; reversing enters on the last word.
      await page.evaluate(()=>{
       const s=document.querySelector('[data-story-selector="values"]');
       scrollTo({top:s.getBoundingClientRect().top+scrollY-parseFloat(s.style.getPropertyValue('--story-header'))+s.offsetHeight-s.firstElementChild.offsetHeight,behavior:'instant'});
-      window.storyScrollCalls=0;
      });
      await tick();
      const start=await page.evaluate(()=>scrollY);
@@ -92,13 +108,10 @@ const http = require('node:http');
      const after=await page.evaluate(()=>scrollY);
      assert.ok(after>start+50,'touch exits last frame '+width);
      await swipe(-1);
-     assert.ok(await page.evaluate(()=>scrollY)<after-50,'immediate reverse is free '+width);
+     assert.ok(await page.evaluate(()=>scrollY)<after-50,'reverse reenters last word '+width);
      for(let i=0;i<5;i++) await swipe(1,220);
      assert.ok(await page.locator('.site-footer').evaluate(el=>el.getBoundingClientRect().top)<height,'footer is reachable '+width);
-     for(let i=0;i<7;i++) await swipe(-1,220);
-     assert.ok(await page.evaluate(()=>scrollY)<start-100,'reverse crosses back into values '+width);
-     assert.equal(await page.evaluate(()=>window.storyTouchCanceled),0,'touch momentum is never canceled '+width);
-     assert.equal(await page.evaluate(()=>window.storyScrollCalls),0,'gestures never trigger scrollTo '+width);
+     assert.ok(await page.evaluate(()=>window.storyTouchCanceled)>0,'stepped swipes stop native momentum '+width);
      // Browser toolbar-sized viewport changes must not unpin the whole scene.
      const before=await page.locator('[data-story-selector="values"]').getAttribute('class');
      await page.setViewportSize({width,height:height-70});
@@ -110,8 +123,27 @@ const http = require('node:http');
      assert.equal(await page.locator('[data-story-selector="values"] [data-story-option="2"]').getAttribute('aria-pressed'),'true');
      assert.equal(await page.locator('[data-story-selector="values"]>.wrap').evaluate(el=>getComputedStyle(el).position),'relative');
     }
+    if(width>820) {
+     for(const id of ['concepts','values']) {
+      await page.evaluate(id=>{
+       const s=document.querySelector(`[data-story-selector="${id}"]`);
+       scrollTo({top:s.getBoundingClientRect().top+scrollY-parseFloat(s.style.getPropertyValue('--story-header')),behavior:'instant'});
+      },id);
+      await tick();
+      await page.mouse.move(width*.7,height*.6);
+      for (let i=0;i<4;i++) await page.mouse.wheel(0,1200);
+      await page.waitForTimeout(650);
+      assert.equal(await page.locator(`[data-story-selector="${id}"] [aria-pressed="true"]`).getAttribute('data-story-option'),'1','trackpad burst stops on the next word '+id);
+      await page.mouse.wheel(0,1200);
+      await page.waitForTimeout(650);
+      assert.equal(await page.locator(`[data-story-selector="${id}"] [aria-pressed="true"]`).getAttribute('data-story-option'),'2','fresh wheel advances '+id);
+      await page.mouse.wheel(0,-1200);
+      await page.waitForTimeout(650);
+      assert.equal(await page.locator(`[data-story-selector="${id}"] [aria-pressed="true"]`).getAttribute('data-story-option'),'1','wheel reverses '+id);
+     }
+    }
     assert.deepEqual(errors,[],'no JS errors '+width);
-    console.log('ICEMAN_VALIDATED '+width+'x'+height+' forward/reverse, stable layout, native touch, footer and reduced motion');
+    console.log('ICEMAN_VALIDATED '+width+'x'+height+' one gesture per word, reverse, stable photos, boundary release and reduced motion');
    } finally { await browser.close(); }
   }
  } finally { server?.close(); }
