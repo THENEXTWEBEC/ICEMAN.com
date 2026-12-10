@@ -123,6 +123,25 @@
 .story-purpose .purpose-copy h2 span.lit{color:var(--purpose-word-color,#fff)}
 .planner-result-top{position:relative;display:block}
 .planner-result-top .planner-result-icon{position:absolute;top:8px;left:8px;z-index:1}
+
+/* The waffle recipe follows the package-over-dish treatment on mobile only. */
+.recipe-detail .editorial-detail-image--waffle .editorial-detail-package{display:none}
+@media(max-width:560px){
+  .recipe-detail .editorial-detail-image--waffle{isolation:isolate;overflow:hidden}
+  .recipe-detail .editorial-detail-image--waffle .editorial-detail-package{
+    position:absolute;
+    z-index:2;
+    left:2%;
+    bottom:1%;
+    display:block;
+    width:42%;
+    height:39%;
+    object-fit:contain;
+    object-position:left bottom;
+    filter:drop-shadow(0 8px 12px rgba(31,38,68,.2));
+    pointer-events:none;
+  }
+}
 .planner-result-top img{display:block;width:100%;max-width:none;height:220px;object-fit:contain;background:transparent}
 @media(max-width:560px){.planner-result-top img{width:100%;height:190px}}
 
