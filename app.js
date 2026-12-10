@@ -864,7 +864,7 @@
   const comparisonConfig = {
     "papas-air-fryer":{packageOrientation:"vertical",dishOrientation:"vertical"},
     "corte-ondulado-900-premium":{packageOrientation:"horizontal",dishOrientation:"horizontal",dishScale:.88,dishPositionY:4},
-    "corte-recto-900-premium":{packageOrientation:"horizontal",dishOrientation:"horizontal",dishRotation:90,dishScale:.94,dishPositionY:1.4},
+    "corte-recto-900-premium":{packageOrientation:"horizontal",dishOrientation:"horizontal",dishRotation:90,dishScale:.94,dishPositionX:2.5,dishPositionY:1.4},
     "papa-steak":{packageOrientation:"horizontal",dishOrientation:"horizontal",packageScale:.78,dishScale:.84,dishPositionY:2,packageMobileScale:.82,dishMobilePositionY:1},
     "papas-spices":{packageOrientation:"vertical",dishOrientation:"vertical"},
     "papas-finas-hierbas":{packageOrientation:"vertical",dishOrientation:"vertical"},
