@@ -125,21 +125,25 @@
 .planner-result-top .planner-result-icon{position:absolute;top:8px;left:8px;z-index:1}
 
 /* The waffle recipe follows the package-over-dish treatment on mobile only. */
-.recipe-detail .editorial-detail-image--waffle .editorial-detail-package{display:none}
+.recipe-detail .editorial-detail-image.recipe-visual-dish.editorial-detail-image--waffle>img.editorial-detail-package{display:none!important}
 @media(max-width:560px){
   .recipe-detail .editorial-detail-image--waffle{isolation:isolate;overflow:hidden}
-  .recipe-detail .editorial-detail-image--waffle .editorial-detail-package{
-    position:absolute;
-    z-index:2;
-    left:2%;
-    bottom:1%;
-    display:block;
-    width:42%;
-    height:39%;
-    object-fit:contain;
-    object-position:left bottom;
-    filter:drop-shadow(0 8px 12px rgba(31,38,68,.2));
-    pointer-events:none;
+  .recipe-detail .editorial-detail-image.recipe-visual-dish.editorial-detail-image--waffle>img.editorial-detail-package{
+    position:absolute!important;
+    z-index:2!important;
+    left:2%!important;
+    bottom:2%!important;
+    display:block!important;
+    width:28%!important;
+    height:28%!important;
+    max-width:28%!important;
+    max-height:28%!important;
+    padding:0!important;
+    background:transparent!important;
+    object-fit:contain!important;
+    object-position:left bottom!important;
+    filter:drop-shadow(0 8px 12px rgba(31,38,68,.2))!important;
+    pointer-events:none!important;
   }
 }
 .planner-result-top img{display:block;width:100%;max-width:none;height:220px;object-fit:contain;background:transparent}
