@@ -612,8 +612,9 @@
       const product = productBySlug(recipe.products[0]);
       if (!product) return "";
       const labels = ["Rejilla", "Onduladas", "Aros", "Waffles", "Edamame"];
-      const src = asset(product.image);
-      return `<button class="recipe-pack-choice ${index === 0 ? "is-selected" : ""}" type="button" data-recipe-select="${escapeHTML(recipe.slug)}" aria-pressed="${index === 0}" aria-controls="recipe-feature-panel"><span class="recipe-pack-image"><img src="${src}" srcset="${responsivePackSrcset(product.image)}" sizes="84px" alt="" loading="${index < 2 ? "eager" : "lazy"}" fetchpriority="low" decoding="async" width="84" height="84"></span><span class="recipe-pack-name">${escapeHTML(labels[index] || product.name)}</span></button>`;
+      const isWaffle = product.image === "waffle";
+      const src = isWaffle ? productionImage(`${projectBase}/assets/catalog/cutout/waffle-clean.png`) : asset(product.image);
+      return `<button class="recipe-pack-choice ${index === 0 ? "is-selected" : ""}" type="button" data-recipe-select="${escapeHTML(recipe.slug)}" aria-pressed="${index === 0}" aria-controls="recipe-feature-panel"><span class="recipe-pack-image"><img src="${src}"${isWaffle ? "" : ` srcset="${responsivePackSrcset(product.image)}" sizes="84px"`} alt="" loading="${index < 2 ? "eager" : "lazy"}" fetchpriority="low" decoding="async" width="84" height="84"></span><span class="recipe-pack-name">${escapeHTML(labels[index] || product.name)}</span></button>`;
     }).join("");
   }
   const recipeSceneThemes = [
